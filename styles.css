@@ -1055,7 +1055,9 @@ em.accent.on-dark { color: var(--gold-light); }
 #branded { padding-top: clamp(2.5rem, 4.5vw, 4rem); }
 .section.inc-section { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
 
-/* Contact enhancements */
+/* Contact enhancements
+   NOTE: styles.css is cached by browsers for 4 hours. After changing this file, bump the
+   ?v= in the <link> on every page (index, enhancements, faq, contact). */
 /* Fieldset reset + legend styled like the form's existing .field label. */
 .enh-field { border: 0; padding: 0; margin-left: 0; margin-right: 0; min-width: 0; }
 .enh-field legend {
@@ -1090,6 +1092,8 @@ em.accent.on-dark { color: var(--gold-light); }
   height: 1.125rem;
   margin: 0;
   padding: 0;
+  border: 0;
+  background: none;
   accent-color: var(--green);
   cursor: pointer;
 }

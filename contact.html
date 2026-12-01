@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261201-2">
 </head>
 <body>
 
@@ -59,10 +59,11 @@
 
     <form id="inquiry-form" action="/api/inquiry" method="POST">
 
-      <!-- Spam trap: off screen, hidden from screen readers, skipped by Tab. Its name, label and
+      <!-- Spam trap: off screen, hidden from screen readers, skipped by Tab. The hiding styles are
+           inline on purpose, so it stays hidden even if an old styles.css is cached. Its name, label and
            autocomplete value match nothing browsers or password managers know, so autofill
            leaves it empty; simple bots fill every field. -->
-      <div class="lph-x" aria-hidden="true">
+      <div class="lph-x" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">
         <label for="lph_x7q">Leave this empty</label>
         <input type="text" id="lph_x7q" name="lph_x7q" value="" tabindex="-1" autocomplete="lph-x7q-ignore"
                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">

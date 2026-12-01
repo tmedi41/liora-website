@@ -221,6 +221,15 @@ await test('contact.html trap: nonsense name/label/autocomplete, off screen, hid
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.lph-x \{ position: absolute; left: -10000px;/);
   assert.doesNotMatch(html, /company_site/);
+  // Hidden even with an old cached styles.css: the hiding styles are inline too.
+  assert.match(html, /<div class="lph-x" aria-hidden="true" style="position:absolute;left:-10000px;[^"]*overflow:hidden;/);
+});
+
+await test('every page loads the same versioned styles.css (browsers cache it for 4 hours)', () => {
+  const versions = ['index', 'enhancements', 'faq', 'contact'].map((p) =>
+    readFileSync(new URL(`../${p}.html`, import.meta.url), 'utf8').match(/href="styles\.css(\?v=[^"]+)?"/)?.[1]);
+  assert.ok(versions[0], 'styles.css link has ?v=');
+  assert.ok(versions.every((v) => v === versions[0]), `same version everywhere: ${versions}`);
 });
 
 await test('Turnstile fails: saved as spam, no push', async () => {
