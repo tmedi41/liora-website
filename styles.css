@@ -1007,15 +1007,12 @@ em.accent.on-dark { color: var(--gold-light); }
 .enh-glam .feature-media { flex: 0 0 20rem; }
 /* Add-on cards: same surface, border and padding as the package cards. */
 .enh-addons { padding-top: 0; }
-.enh-label { text-align: center; max-width: 44rem; margin: 0 auto clamp(1.5rem, 3vw, 2.25rem); }
 .enh-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); grid-auto-rows: 1fr; align-items: stretch; max-width: 72rem; margin: 0 auto; }
 .enh-card { background: var(--cream-card); border: 1px solid rgba(36,64,58,0.16); padding: clamp(1.75rem, 2.8vw, 2.75rem); display: flex; flex-direction: column; }
 .enh-card .kicker { font-size: clamp(1.75rem, 2.6vw, 2.2rem); margin-bottom: 0; }
 .enh-card .pkg-pricing { margin-bottom: 1rem; }
 .enh-card .pkg-pricing p { margin-top: 0.25rem; }
 .enh-card .lede { margin: 0 0 0.75rem; max-width: none; }
-.enh-teaser { text-align: center; max-width: 44rem; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; opacity: 0.75; }
-.enh-teaser strong { font-weight: 500; }
 @media (max-width: 1099px) {
   .enh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1046,3 +1043,14 @@ em.accent.on-dark { color: var(--gold-light); }
 @media (max-width: 940px) {
   #backdrops, #branded { scroll-margin-top: 5.5rem; }
 }
+
+/* Tighten spacing */
+/* Enhancements page + homepage Included section only. Targets: ~64px desktop /
+   40px mobile between sections, ~48px / 32px from a heading to its content. */
+.section.enh-glam { padding-top: clamp(2rem, 3.4vw, 3rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.section.enh-addons { padding-bottom: 0; }
+#backdrops { padding-top: clamp(2.5rem, 4.5vw, 4rem); }
+#backdrops .section-head { margin-bottom: clamp(2rem, 3.4vw, 3rem); }
+#backdrops .bd-showcase { padding-top: 0; padding-bottom: 0; }
+#branded { padding-top: clamp(2.5rem, 4.5vw, 4rem); }
+.section.inc-section { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
