@@ -59,9 +59,11 @@ Turnstile widget hostnames: `lioraphoto.co`, `liora-website.pages.dev`.
 ## Files that must not be served
 
 The site is served from the repo root, so every committed file is public unless blocked.
-`functions/functions/[[path]].js`, `functions/scripts/[[path]].js` and
-`functions/CLAUDE.md.js` return 404 for the server code, the tests and this file. Add a
-similar route for any new non-public file or folder; never commit anything private.
+`functions/_middleware.js` returns 404 for `CLAUDE.md`, `scripts/`, `functions/`,
+`_baseline/` and every dotfile or dot-folder. It decodes the path first, so encoded tricks
+like `/%73cripts/...` don't get past it. `_routes.json` keeps `/assets/*` out of the
+function, so images and video never run it. Add a pattern there for any new non-public
+file or folder, and never commit anything private.
 
 ## Local testing
 

@@ -290,4 +290,18 @@ await test('push runs after the reply when waitUntil is available', async () => 
   assert.equal(pushes.length, 1);
 });
 
+await test('middleware blocks private files, including encoded and ../ tricks', async () => {
+  const { isBlocked } = await import('../functions/_middleware.js');
+  for (const p of ['/CLAUDE.md', '/claude.md', '/%43LAUDE.md', '/CLAUDE%2Emd', '/%2543LAUDE.md', '/scripts/test-inquiry.mjs',
+    '/%73cripts/test-inquiry.mjs', '/assets/..%2Fscripts/x.mjs', '/assets/%2E%2E/CLAUDE.md', '/functions/api/inquiry.js',
+    '/.gitignore', '/%2Egitignore', '/.dev.vars', '/.git/config', '/.claude/settings.local.json', '/_baseline/index.html',
+    '/x/../.dev.vars', '/%E0%A4%A']) {
+    assert.ok(isBlocked(p), `should block ${p}`);
+  }
+  for (const p of ['/', '/contact', '/contact.html', '/faq', '/enhancements.html', '/styles.css', '/robots.txt',
+    '/sitemap.xml', '/api/inquiry', '/assets/favicon.png', '/scripts-and-more']) {
+    assert.ok(!isBlocked(p), `should allow ${p}`);
+  }
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
