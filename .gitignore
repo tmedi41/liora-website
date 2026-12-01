@@ -5,3 +5,4 @@ Thumbs.db
 .vscode/
 .idea/
 node_modules/
+_baseline/
