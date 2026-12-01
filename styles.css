@@ -1054,3 +1054,54 @@ em.accent.on-dark { color: var(--gold-light); }
 #backdrops .bd-showcase { padding-top: 0; padding-bottom: 0; }
 #branded { padding-top: clamp(2.5rem, 4.5vw, 4rem); }
 .section.inc-section { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+
+/* Contact enhancements */
+/* Fieldset reset + legend styled like the form's existing .field label. */
+.enh-field { border: 0; padding: 0; margin-left: 0; margin-right: 0; min-width: 0; }
+.enh-field legend {
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+.enh-options { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; }
+/* Option labels: body text like the inputs, 44px minimum tap height. */
+.field .enh-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+.field .enh-option input[type="checkbox"] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .enh-options { grid-template-columns: 1fr; }
+}
+
+/* Contact & FAQ spacing */
+/* ~64px desktop / 40px mobile between sections on Contact and FAQ only. */
+.page-hero.contact-hero, .page-hero.faq-hero { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.section.contact-form-section { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.section.faq-section { padding-top: clamp(2.5rem, 4.5vw, 4rem); padding-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.faq-section .faq-group { margin-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.faq-section .faq-group:last-child { margin-bottom: 0; }
+.contact-hero .page-hero-inner > :last-child, .faq-hero .page-hero-inner > :last-child { margin-bottom: 0; }

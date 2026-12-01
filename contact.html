@@ -39,15 +39,14 @@
   <a class="btn-primary" href="contact.html">Book Now</a>
 </header>
 
-<section class="page-hero">
+<section class="page-hero contact-hero">
   <div class="page-hero-inner">
     <p class="kicker on-dark">Contact</p>
     <h1 class="display">Let's talk about <em class="accent on-dark">your date.</em></h1>
-    <p class="lede on-dark">Six short fields. One real reply within 24 hours. One all-in price.</p>
   </div>
 </section>
 
-<section class="section card-bg">
+<section class="section card-bg contact-form-section">
   <div class="form-wrap">
     <form action="https://formspree.io/f/xzepzlwb" method="POST">
 
@@ -88,6 +87,17 @@
           <input type="text" id="venue" name="venue">
         </div>
       </div>
+
+      <fieldset class="field enh-field">
+        <legend>Enhancements (optional)</legend>
+        <div class="enh-options">
+          <label class="enh-option"><input type="checkbox" value="Spotlight Glam" data-enhancement> Spotlight Glam</label>
+          <label class="enh-option"><input type="checkbox" value="Scrapbook Guest Book" data-enhancement> Scrapbook Guest Book</label>
+          <label class="enh-option"><input type="checkbox" value="Prop Table" data-enhancement> Prop Table</label>
+          <label class="enh-option"><input type="checkbox" value="Extra Hour" data-enhancement> Extra Hour</label>
+        </div>
+        <input type="hidden" name="enhancements" id="enhancements" value="">
+      </fieldset>
 
       <div class="field">
         <label for="message">Tell us about your event</label>
@@ -146,6 +156,22 @@
       toggle.setAttribute("aria-expanded", "false");
     });
   });
+})();
+</script>
+<script>
+/* Contact enhancements: copy every checked box into the single "enhancements"
+   field (e.g. "Spotlight Glam, Prop Table") so Formspree receives all choices. */
+(function () {
+  var hidden = document.getElementById('enhancements');
+  if (!hidden) return;
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-enhancement]'));
+  function sync() {
+    hidden.value = boxes.filter(function (b) { return b.checked; })
+      .map(function (b) { return b.value; }).join(', ');
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', sync); });
+  hidden.form.addEventListener('submit', sync);
+  sync();
 })();
 </script>
 </body>
