@@ -48,7 +48,23 @@
 
 <section class="section card-bg contact-form-section">
   <div class="form-wrap">
-    <form action="https://formspree.io/f/xzepzlwb" method="POST">
+    <div class="form-sent" id="sent" role="status" tabindex="-1" hidden>
+      <p class="kicker">Thank you</p>
+      <h2 class="display">Your inquiry is <em class="accent">on its way.</em></h2>
+      <p class="lede">We'll reply within 24 hours. If it's urgent, email <a href="mailto:hello@lioraphoto.co">hello@lioraphoto.co</a>.</p>
+    </div>
+    <div class="form-error" id="form-error" role="alert" hidden>
+      <p>Sorry, your inquiry didn't go through. Please try again, or email us at <a href="mailto:hello@lioraphoto.co">hello@lioraphoto.co</a>.</p>
+    </div>
+
+    <form id="inquiry-form" action="/api/inquiry" method="POST">
+
+      <!-- Spam trap: hidden from people (and screen readers); bots fill it in. -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="company_site">Company website</label>
+        <input type="text" id="company_site" name="company_site" tabindex="-1" autocomplete="off">
+      </div>
+      <input type="hidden" name="intent" id="intent" value="">
 
       <div class="field-row">
         <div class="field">
@@ -104,9 +120,12 @@
         <textarea id="message" name="message" placeholder="Guest count, timing, and anything else we should know"></textarea>
       </div>
 
+      <!-- Cloudflare Turnstile (spam check). Usually invisible; shows a checkbox only if needed. -->
+      <div class="turnstile-slot" id="turnstile"></div>
+
       <p class="form-note">We'll never share your information. Expect a reply within 24 hours.</p>
 
-      <button class="btn-pill form-submit" type="submit">Send inquiry</button>
+      <button class="btn-pill form-submit" id="inquiry-submit" type="submit">Send inquiry</button>
     </form>
 
     <div class="contact-info">
@@ -160,7 +179,7 @@
 </script>
 <script>
 /* Contact enhancements: copy every checked box into the single "enhancements"
-   field (e.g. "Spotlight Glam, Prop Table") so Formspree receives all choices. */
+   field (e.g. "Spotlight Glam, Prop Table") so the inquiry carries all choices. */
 (function () {
   var hidden = document.getElementById('enhancements');
   if (!hidden) return;
@@ -174,5 +193,77 @@
   sync();
 })();
 </script>
+<script>
+/* Inquiry form: Turnstile spam check, then send to /api/inquiry (saved for the Liora CRM).
+   Without JavaScript the form still posts normally and comes back with ?sent=1. */
+(function () {
+  // The real site key (public, not secret). Local testing uses Cloudflare's always-pass test key.
+  var SITE_KEY = 'TURNSTILE_SITE_KEY';
+  var TEST_KEY = '1x00000000000000000000AA';
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+  var form = document.getElementById('inquiry-form');
+  var sent = document.getElementById('sent');
+  var errorBox = document.getElementById('form-error');
+  var button = document.getElementById('inquiry-submit');
+  if (!form) return;
+
+  var params = new URLSearchParams(location.search);
+  document.getElementById('intent').value = params.get('intent') || '';
+  if (params.get('sent') === '1') showSent();
+  if (params.get('sent') === '0') errorBox.hidden = false;
+
+  var token = '';
+  var waiting = null;
+  window.lioraTurnstile = function () {
+    window.turnstile.render('#turnstile', {
+      sitekey: local ? TEST_KEY : SITE_KEY,
+      appearance: 'interaction-only',
+      callback: function (t) { token = t; if (waiting) waiting(); },
+      'expired-callback': function () { token = ''; },
+      'error-callback': function () { token = ''; }
+    });
+  };
+
+  function showSent() {
+    form.hidden = true;
+    errorBox.hidden = true;
+    sent.hidden = false;
+    sent.focus();
+  }
+
+  // Wait up to 8 seconds for the spam check, then send anyway (it's filed for review, never lost).
+  function whenToken() {
+    if (token) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var timer = setTimeout(resolve, 8000);
+      waiting = function () { clearTimeout(timer); waiting = null; resolve(); };
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    if (!window.fetch || !window.FormData) return; // very old browser: normal form post
+    e.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    errorBox.hidden = true;
+    whenToken().then(function () {
+      var data = new FormData(form);
+      if (token) data.set('cf-turnstile-response', token);
+      return fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      showSent();
+    }).catch(function () {
+      errorBox.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Send inquiry';
+      if (window.turnstile) { token = ''; window.turnstile.reset('#turnstile'); }
+    });
+  });
+})();
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=lioraTurnstile&render=explicit" async defer></script>
 </body>
 </html>

@@ -1,0 +1,225 @@
+// Tests for the website inquiry function: node scripts/test-inquiry.mjs
+// No network: Turnstile and the push service are faked, and the database is a fake D1.
+import assert from 'node:assert/strict';
+import { allowedOrigin, checkTurnstile, parseInquiry, pushMessage } from '../functions/_lib/inquiry.js';
+import { onRequestPost } from '../functions/api/inquiry.js';
+
+let passed = 0;
+async function test(name, fn) {
+  try { await fn(); passed += 1; console.log(`ok   ${name}`); }
+  catch (err) { console.error(`FAIL ${name}\n     ${err.message}`); process.exitCode = 1; }
+}
+
+// ---------- fake D1 (liora-inbox) ----------
+function fakeInbox({ subs = [], failInsert = false } = {}) {
+  const db = { rows: [], subs, updates: [] };
+  db.prepare = (sql) => ({
+    bind: (...vals) => ({
+      async run() {
+        if (/^\s*INSERT INTO inquiries/.test(sql)) {
+          if (failInsert) throw new Error('D1 down');
+          const cols = sql.match(/\(([^)]+)\)/)[1].split(',').map((c) => c.trim());
+          db.rows.push(Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
+        } else db.updates.push(sql);
+        return { success: true };
+      },
+    }),
+    async all() { return { results: db.subs }; },
+  });
+  return db;
+}
+
+const turnstile = (success, codes = []) => async () =>
+  new Response(JSON.stringify({ success, 'error-codes': codes }), { status: 200 });
+
+function post(fields, { origin = 'https://lioraphoto.co', json = true } = {}) {
+  const body = new URLSearchParams(fields);
+  return new Request('https://lioraphoto.co/api/inquiry', {
+    method: 'POST',
+    body,
+    headers: {
+      Origin: origin,
+      Referer: 'https://lioraphoto.co/contact.html?intent=book',
+      ...(json ? { Accept: 'application/json' } : {}),
+    },
+  });
+}
+
+const good = {
+  name: 'Cristina Reyes', email: 'cristina@example.com', phone: '713 555 0123',
+  event_date: '2027-03-14', event_type: 'Wedding', venue: 'The Astorian',
+  enhancements: 'Prop Table, Extra Hour', intent: 'book', message: 'About 150 guests.',
+  company_site: '', 'cf-turnstile-response': 'token',
+};
+
+// Route Turnstile + push through one fake fetch.
+function withFetch(turnstileFn, pushes) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.startsWith('https://challenges.cloudflare.com/')) return turnstileFn(u, init);
+    pushes.push(u);
+    return new Response(null, { status: 201 });
+  };
+  return () => { globalThis.fetch = real; };
+}
+
+// A real VAPID pair + device keys, so the push really gets encrypted and signed.
+async function vapidEnv() {
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const b64 = (b) => Buffer.from(b).toString('base64url');
+  const dev = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const devRaw = new Uint8Array(await crypto.subtle.exportKey('raw', dev.publicKey));
+  return {
+    env: { VAPID_PUBLIC_KEY: b64(raw), VAPID_PRIVATE_KEY: jwk.d, VAPID_SUBJECT: 'https://lioraphoto.co', TURNSTILE_SECRET: 's' },
+    sub: { id: 1, endpoint: 'https://web.push.apple.com/abc', p256dh: b64(devRaw), auth: b64(crypto.getRandomValues(new Uint8Array(16))) },
+  };
+}
+
+// ---------- helpers ----------
+await test('origins: site, www, pages.dev previews and localhost only', () => {
+  assert.ok(allowedOrigin('https://lioraphoto.co'));
+  assert.ok(allowedOrigin('https://www.lioraphoto.co'));
+  assert.ok(allowedOrigin('https://liora-website.pages.dev'));
+  assert.ok(allowedOrigin('https://website-inquiry-inbox.liora-website.pages.dev'));
+  assert.ok(allowedOrigin('http://localhost:8788'));
+  assert.ok(allowedOrigin(null));
+  assert.ok(!allowedOrigin('https://evil.example'));
+  assert.ok(!allowedOrigin('https://lioraphoto.co.evil.example'));
+  assert.ok(!allowedOrigin('http://lioraphoto.co'));
+  assert.ok(!allowedOrigin('https://other.pages.dev'));
+});
+
+await test('parse: clean fields, enhancements + Book Now kept as details', () => {
+  const r = parseInquiry(good, '/contact.html');
+  assert.equal(r.name, 'Cristina Reyes');
+  assert.equal(r.event_date, '2027-03-14');
+  assert.equal(r.problems, null);
+  assert.deepEqual(JSON.parse(r.details_json), { Enhancements: 'Prop Table, Extra Hour', Clicked: 'Book Now' });
+});
+
+await test('parse: bad date / email / missing contact are noted, not dropped', () => {
+  const r = parseInquiry({ name: 'X', email: 'nope', event_date: '2027-02-30' }, '/');
+  assert.equal(r.event_date, null);
+  assert.match(r.problems, /email looks wrong/);
+  assert.match(r.problems, /event date not understood/);
+  const r2 = parseInquiry({ name: 'Y' }, '/');
+  assert.match(r2.problems, /no email or phone/);
+});
+
+await test('parse: long fields are clipped', () => {
+  const r = parseInquiry({ name: 'a'.repeat(1000), message: 'b'.repeat(9000) }, '/');
+  assert.equal(r.name.length, 200);
+  assert.equal(r.message.length, 5000);
+});
+
+await test('turnstile: pass, fail, our-config error, outage, missing token/secret', async () => {
+  assert.equal((await checkTurnstile('t', 's', null, turnstile(true))).status, 'ok');
+  assert.equal((await checkTurnstile('t', 's', null, turnstile(false, ['invalid-input-response']))).status, 'spam');
+  assert.equal((await checkTurnstile('t', 's', null, turnstile(false, ['invalid-input-secret']))).status, 'unverified');
+  assert.equal((await checkTurnstile('t', 's', null, async () => { throw new Error('down'); })).status, 'unverified');
+  assert.equal((await checkTurnstile('', 's', null, turnstile(true))).status, 'spam');
+  assert.equal((await checkTurnstile('t', '', null, turnstile(true))).status, 'unverified');
+});
+
+await test('push text: name · type · date', () => {
+  const m = pushMessage({ name: 'Cristina Reyes', event_type: 'Wedding', event_date: '2027-03-14' });
+  assert.equal(m.title, 'New inquiry');
+  assert.equal(m.body, 'Cristina Reyes · Wedding · Sun, Mar 14, 2027');
+  assert.equal(m.url, '/#/today');
+});
+
+// ---------- the whole function ----------
+await test('real inquiry: saved as ok, push sent to the saved device', async () => {
+  const { env, sub } = await vapidEnv();
+  const INBOX = fakeInbox({ subs: [sub] });
+  const pushes = [];
+  const restore = withFetch(turnstile(true), pushes);
+  try {
+    const res = await onRequestPost({ request: post(good), env: { ...env, INBOX } });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true });
+  } finally { restore(); }
+  assert.equal(INBOX.rows.length, 1);
+  assert.equal(INBOX.rows[0].spam_status, 'ok');
+  assert.equal(INBOX.rows[0].page, '/contact.html');
+  assert.deepEqual(pushes, ['https://web.push.apple.com/abc']);
+});
+
+await test('honeypot filled: saved as spam, no Turnstile call, no push, visitor still sees ok', async () => {
+  const { env, sub } = await vapidEnv();
+  const INBOX = fakeInbox({ subs: [sub] });
+  const pushes = [];
+  let asked = false;
+  const restore = withFetch(async () => { asked = true; return turnstile(true)(); }, pushes);
+  try {
+    const res = await onRequestPost({ request: post({ ...good, company_site: 'http://seo.example' }), env: { ...env, INBOX } });
+    assert.equal(res.status, 200);
+  } finally { restore(); }
+  assert.equal(INBOX.rows[0].spam_status, 'spam');
+  assert.match(INBOX.rows[0].spam_reason, /hidden field/);
+  assert.equal(asked, false);
+  assert.equal(pushes.length, 0);
+});
+
+await test('Turnstile fails: saved as spam, no push', async () => {
+  const { env, sub } = await vapidEnv();
+  const INBOX = fakeInbox({ subs: [sub] });
+  const pushes = [];
+  const restore = withFetch(turnstile(false, ['invalid-input-response']), pushes);
+  try { await onRequestPost({ request: post(good), env: { ...env, INBOX } }); } finally { restore(); }
+  assert.equal(INBOX.rows[0].spam_status, 'spam');
+  assert.equal(pushes.length, 0);
+});
+
+await test('Turnstile down: saved as unverified and still pushes', async () => {
+  const { env, sub } = await vapidEnv();
+  const INBOX = fakeInbox({ subs: [sub] });
+  const pushes = [];
+  const restore = withFetch(async () => new Response('oops', { status: 503 }), pushes);
+  try { await onRequestPost({ request: post(good), env: { ...env, INBOX } }); } finally { restore(); }
+  assert.equal(INBOX.rows[0].spam_status, 'unverified');
+  assert.equal(pushes.length, 1);
+});
+
+await test('another website posting our form: 403, nothing saved', async () => {
+  const INBOX = fakeInbox();
+  const res = await onRequestPost({ request: post(good, { origin: 'https://evil.example' }), env: { INBOX } });
+  assert.equal(res.status, 403);
+  assert.equal(INBOX.rows.length, 0);
+});
+
+await test('database down: visitor told it failed (500)', async () => {
+  const restore = withFetch(turnstile(true), []);
+  try {
+    const res = await onRequestPost({ request: post(good), env: { TURNSTILE_SECRET: 's', INBOX: fakeInbox({ failInsert: true }) } });
+    assert.equal(res.status, 500);
+  } finally { restore(); }
+});
+
+await test('no JavaScript: plain form post redirects to the thank-you', async () => {
+  const restore = withFetch(turnstile(true), []);
+  try {
+    const res = await onRequestPost({ request: post(good, { json: false }), env: { TURNSTILE_SECRET: 's', INBOX: fakeInbox() } });
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('Location'), '/contact?sent=1#sent');
+  } finally { restore(); }
+});
+
+await test('push runs after the reply when waitUntil is available', async () => {
+  const { env, sub } = await vapidEnv();
+  const INBOX = fakeInbox({ subs: [sub] });
+  const pushes = [];
+  const jobs = [];
+  const restore = withFetch(turnstile(true), pushes);
+  try {
+    await onRequestPost({ request: post(good), env: { ...env, INBOX }, waitUntil: (p) => jobs.push(p) });
+    assert.equal(jobs.length, 1);
+    await Promise.all(jobs);
+  } finally { restore(); }
+  assert.equal(pushes.length, 1);
+});
+
+console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

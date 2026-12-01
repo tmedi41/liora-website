@@ -1,0 +1,124 @@
+// Website inquiry form -> liora-inbox (the ONLY database this site is bound to: env.INBOX).
+// The Liora CRM copies new rows into its own database; this site never touches CRM data.
+//
+// Spam protection: Cloudflare Turnstile (checked here with TURNSTILE_SECRET) + a hidden
+// honeypot field. Spam is still saved (spam_status = 'spam') so it can be reviewed in the
+// CRM ("filtered as spam · Review"); it just doesn't send a notification.
+// If Turnstile itself can't be reached, the inquiry is saved as 'unverified' and still
+// notifies: a real lead is never lost because of an outage.
+//
+// Tests: node scripts/test-inquiry.mjs
+
+export const MAX_BODY_BYTES = 20000;
+export const HONEYPOT = 'company_site'; // hidden field; people never see it, bots fill it in
+const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+// Pages allowed to post the form. Anything else is refused (another site can't use our form).
+export function allowedOrigin(origin) {
+  if (!origin) return true; // some privacy browsers drop it; Turnstile still applies
+  try {
+    const u = new URL(origin);
+    if (u.protocol === 'https:') {
+      return u.hostname === 'lioraphoto.co'
+        || u.hostname === 'www.lioraphoto.co'
+        || u.hostname === 'liora-website.pages.dev'
+        || u.hostname.endsWith('.liora-website.pages.dev'); // preview deployments
+    }
+    return u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1');
+  } catch {
+    return false;
+  }
+}
+
+const clip = (v, n) => {
+  if (v == null) return null;
+  const t = String(v).replace(/\u0000/g, '').trim();
+  return t ? t.slice(0, n) : null;
+};
+
+function validDate(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return null;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : null;
+}
+
+// Form fields -> a liora-inbox row (plus the problems found). Never throws.
+export function parseInquiry(fields, page) {
+  const get = (k) => (typeof fields[k] === 'string' ? fields[k] : null);
+  const problems = [];
+
+  const name = clip(get('name'), 200);
+  const email = clip(get('email'), 320);
+  const phone = clip(get('phone'), 40);
+  const rawDate = clip(get('event_date'), 40);
+  const eventDate = validDate(rawDate);
+
+  if (!name) problems.push('no name');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push(`email looks wrong (${email})`);
+  if (!email && !phone) problems.push('no email or phone');
+  if (rawDate && !eventDate) problems.push(`event date not understood (${rawDate})`);
+  if (phone && phone.replace(/\D/g, '').length < 7) problems.push(`phone looks short (${phone})`);
+
+  const details = {};
+  const enh = clip(get('enhancements'), 500);
+  if (enh) details.Enhancements = enh;
+  const intent = clip(get('intent'), 20);
+  if (intent === 'book') details['Clicked'] = 'Book Now';
+
+  return {
+    name,
+    email,
+    phone,
+    event_date: eventDate,
+    event_type: clip(get('event_type'), 100),
+    venue: clip(get('venue'), 300),
+    message: clip(get('message'), 5000),
+    details_json: Object.keys(details).length ? JSON.stringify(details) : null,
+    page: clip(page, 200),
+    problems: problems.length ? problems.join('; ') : null,
+    empty: !name && !email && !phone && !clip(get('message'), 10),
+  };
+}
+
+// Ask Cloudflare whether the Turnstile token is real.
+// Returns { status: 'ok' | 'spam' | 'unverified', reason }.
+export async function checkTurnstile(token, secret, ip, fetchImpl = fetch) {
+  if (!secret) return { status: 'unverified', reason: 'TURNSTILE_SECRET is not set' };
+  if (!token) return { status: 'spam', reason: 'no Turnstile token' };
+  try {
+    const body = new FormData();
+    body.append('secret', secret);
+    body.append('response', String(token).slice(0, 2048));
+    if (ip) body.append('remoteip', ip);
+    const res = await fetchImpl(TURNSTILE_URL, { method: 'POST', body });
+    if (!res.ok) return { status: 'unverified', reason: `Turnstile HTTP ${res.status}` };
+    const out = await res.json();
+    if (out.success) return { status: 'ok', reason: null };
+    const codes = (out['error-codes'] || []).join(', ') || 'failed';
+    // Errors about OUR setup (bad secret) are not the visitor's fault.
+    if (/invalid-input-secret|missing-input-secret|internal-error/.test(codes)) {
+      return { status: 'unverified', reason: `Turnstile: ${codes}` };
+    }
+    return { status: 'spam', reason: `Turnstile: ${codes}` };
+  } catch (err) {
+    return { status: 'unverified', reason: `Turnstile unreachable: ${err.message}` };
+  }
+}
+
+// "New inquiry: Cristina Reyes · Wedding · Sat, Mar 14, 2027"
+export function pushMessage(inq) {
+  const parts = [inq.name || inq.email || inq.phone || 'Website visitor'];
+  if (inq.event_type) parts.push(inq.event_type);
+  if (inq.event_date) {
+    const d = new Date(`${inq.event_date}T12:00:00Z`);
+    parts.push(d.toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+    }));
+  }
+  return {
+    title: 'New inquiry',
+    body: parts.join(' · ').slice(0, 180),
+    url: '/#/today',
+    tag: 'liora-inquiry',
+  };
+}

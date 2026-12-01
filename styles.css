@@ -1105,3 +1105,12 @@ em.accent.on-dark { color: var(--gold-light); }
 .faq-section .faq-group { margin-bottom: clamp(2.5rem, 4.5vw, 4rem); }
 .faq-section .faq-group:last-child { margin-bottom: 0; }
 .contact-hero .page-hero-inner > :last-child, .faq-hero .page-hero-inner > :last-child { margin-bottom: 0; }
+
+/* ---------- INQUIRY FORM: spam trap, Turnstile, thank-you ---------- */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.turnstile-slot:not(:empty) { margin-bottom: 1.6rem; }
+.form-sent { text-align: center; padding: 2rem 0 2.5rem; outline: none; }
+.form-sent .display { margin: 0.6rem 0 1rem; }
+.form-sent a, .form-error a { color: var(--gold); border-bottom: 1px solid rgba(138,111,69,0.4); }
+.form-error { border-left: 2px solid var(--gold); padding: 0.75rem 1rem; margin-bottom: 1.6rem; background: rgba(138,111,69,0.08); }
+.form-error p { margin: 0; font-size: 0.95rem; }

@@ -6,3 +6,7 @@ Thumbs.db
 .idea/
 node_modules/
 _baseline/
+
+# Local dev (wrangler): secrets + local database state
+.dev.vars
+.wrangler/
