@@ -23,13 +23,15 @@
 
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Liora Photo Co. home">
-    <img src="assets/liora-logo-header.svg" alt="Liora Photo Co. logo">
+    <img src="assets/liora-logo-header-ivory.svg" alt="Liora Photo Co. logo">
   </a>
   <nav class="main-nav">
     <a href="index.html">Home</a>
-    <a href="enhancements.html">Experiences</a>
+    <a href="index.html#packages">Packages</a>
+    <a href="enhancements.html">Enhancements</a>
     <a href="faq.html">FAQ</a>
     <a href="contact.html" aria-current="page">Contact</a>
+    <a class="btn-primary nav-book" href="contact.html">Book Now</a>
   </nav>
   <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
     <span></span>
@@ -43,7 +45,7 @@
   <div class="page-hero-inner">
     <p class="kicker on-dark">Contact</p>
     <h1 class="display">Let's talk about <em class="accent on-dark">your date.</em></h1>
-    <p class="lede on-dark">Six short fields. One real reply within 24 hours. One all-in price.</p>
+    <p class="lede on-dark">A few short questions. One real reply within 24 hours. One all-in price.</p>
   </div>
 </section>
 
@@ -88,6 +90,16 @@
           <input type="text" id="venue" name="venue">
         </div>
       </div>
+
+      <fieldset class="field-checks">
+        <legend>Enhancements (optional)</legend>
+        <div class="check-grid">
+          <label class="check"><input type="checkbox" name="enhancements" value="Spotlight Glam"> Spotlight Glam</label>
+          <label class="check"><input type="checkbox" name="enhancements" value="Scrapbook Guest Book"> Scrapbook Guest Book</label>
+          <label class="check"><input type="checkbox" name="enhancements" value="Prop Table"> Prop Table</label>
+          <label class="check"><input type="checkbox" name="enhancements" value="Extra Hour"> Extra Hour</label>
+        </div>
+      </fieldset>
 
       <div class="field">
         <label for="message">Tell us about your event</label>
