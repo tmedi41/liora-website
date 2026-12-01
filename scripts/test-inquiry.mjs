@@ -214,7 +214,7 @@ await test('contact.html trap: nonsense name/label/autocomplete, off screen, hid
   assert.match(input, /tabindex="-1"/);
   assert.match(input, /autocomplete="lph-x7q-ignore"/);
   assert.match(input, /data-1p-ignore/);
-  const wrap = html.match(/<div class="lph-x" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1];
+  const wrap = html.match(/<div class="lph-x" aria-hidden="true"[^>]*>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(wrap, 'wrapper is aria-hidden');
   // Nothing autofill could recognize in the trap's name, id or label.
   assert.doesNotMatch(wrap, /website|company|url|phone|email|name=\"name|address|org|tel|fax/i);
