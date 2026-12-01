@@ -10,7 +10,27 @@
 // Tests: node scripts/test-inquiry.mjs
 
 export const MAX_BODY_BYTES = 20000;
-export const HONEYPOT = 'company_site'; // hidden field; people never see it, bots fill it in
+// Hidden spam-trap field. A nonsense name so browser/password-manager autofill never fills it.
+// 'company_site' was the first name (autofill filled it for a real person); still read, in
+// case an old copy of the page is open somewhere.
+export const HONEYPOT = 'lph_x7q';
+export const HONEYPOT_OLD = 'company_site';
+export const TRAP_NOTE = 'The hidden spam-trap field was filled in (probably browser autofill), but Turnstile passed, so it was kept.';
+
+// Turnstile is the stronger signal, so it always decides:
+//   trap empty            -> Turnstile's answer
+//   trap filled + ok      -> ok, with a note to check
+//   trap filled + spam    -> spam
+//   trap filled + Turnstile couldn't run -> spam (the trap is the only signal; reviewable in the CRM)
+export function decideSpam(trapFilled, turnstile) {
+  if (!trapFilled) return { ...turnstile, note: null };
+  if (turnstile.status === 'ok') return { status: 'ok', reason: null, note: TRAP_NOTE };
+  return {
+    status: 'spam',
+    reason: `hidden field filled in, and ${turnstile.status === 'spam' ? 'Turnstile failed' : 'Turnstile could not check it'}${turnstile.reason ? ` (${turnstile.reason})` : ''}`,
+    note: null,
+  };
+}
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 // Pages allowed to post the form. Anything else is refused (another site can't use our form).

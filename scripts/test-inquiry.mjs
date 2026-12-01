@@ -1,7 +1,10 @@
 // Tests for the website inquiry function: node scripts/test-inquiry.mjs
 // No network: Turnstile and the push service are faked, and the database is a fake D1.
 import assert from 'node:assert/strict';
-import { allowedOrigin, checkTurnstile, parseInquiry, pushMessage } from '../functions/_lib/inquiry.js';
+import { readFileSync } from 'node:fs';
+import {
+  HONEYPOT, TRAP_NOTE, allowedOrigin, checkTurnstile, decideSpam, parseInquiry, pushMessage,
+} from '../functions/_lib/inquiry.js';
 import { onRequestPost } from '../functions/api/inquiry.js';
 
 let passed = 0;
@@ -49,7 +52,7 @@ const good = {
   name: 'Cristina Reyes', email: 'cristina@example.com', phone: '713 555 0123',
   event_date: '2027-03-14', event_type: 'Wedding', venue: 'The Astorian',
   enhancements: 'Prop Table, Extra Hour', intent: 'book', message: 'About 150 guests.',
-  company_site: '', 'cf-turnstile-response': 'token',
+  lph_x7q: '', 'cf-turnstile-response': 'token',
 };
 
 // Route Turnstile + push through one fake fetch.
@@ -148,20 +151,76 @@ await test('real inquiry: saved as ok, push sent to the saved device', async () 
   assert.deepEqual(pushes, ['https://web.push.apple.com/abc']);
 });
 
-await test('honeypot filled: saved as spam, no Turnstile call, no push, visitor still sees ok', async () => {
+// Run the whole function once and return { row, pushes, status }.
+async function submit(fields, turnstileFn) {
   const { env, sub } = await vapidEnv();
   const INBOX = fakeInbox({ subs: [sub] });
   const pushes = [];
-  let asked = false;
-  const restore = withFetch(async () => { asked = true; return turnstile(true)(); }, pushes);
+  const restore = withFetch(turnstileFn, pushes);
   try {
-    const res = await onRequestPost({ request: post({ ...good, company_site: 'http://seo.example' }), env: { ...env, INBOX } });
-    assert.equal(res.status, 200);
+    const res = await onRequestPost({ request: post(fields), env: { ...env, INBOX } });
+    return { row: INBOX.rows[0], pushes, status: res.status };
   } finally { restore(); }
-  assert.equal(INBOX.rows[0].spam_status, 'spam');
-  assert.match(INBOX.rows[0].spam_reason, /hidden field/);
-  assert.equal(asked, false);
-  assert.equal(pushes.length, 0);
+}
+
+await test('trap filled by autofill + Turnstile passes: kept as a real lead, flagged, push sent', async () => {
+  const r = await submit({ ...good, lph_x7q: 'Cristina Reyes' }, turnstile(true));
+  assert.equal(r.status, 200);
+  assert.equal(r.row.spam_status, 'ok');
+  assert.equal(r.row.spam_reason, null);
+  assert.equal(r.row.problems, TRAP_NOTE);
+  assert.equal(r.pushes.length, 1);
+});
+
+await test('trap filled + Turnstile fails: spam, no push, visitor still sees ok', async () => {
+  const r = await submit({ ...good, lph_x7q: 'http://seo.example' }, turnstile(false, ['invalid-input-response']));
+  assert.equal(r.status, 200);
+  assert.equal(r.row.spam_status, 'spam');
+  assert.match(r.row.spam_reason, /hidden field filled in, and Turnstile failed/);
+  assert.equal(r.pushes.length, 0);
+});
+
+await test('trap filled + Turnstile unreachable: spam (reviewable), no push', async () => {
+  const r = await submit({ ...good, lph_x7q: 'x' }, async () => new Response('oops', { status: 503 }));
+  assert.equal(r.row.spam_status, 'spam');
+  assert.match(r.row.spam_reason, /Turnstile could not check it/);
+  assert.equal(r.pushes.length, 0);
+});
+
+await test('old trap name (company_site) from a cached page follows the same rules', async () => {
+  const r = await submit({ ...good, company_site: 'Acme' }, turnstile(true));
+  assert.equal(r.row.spam_status, 'ok');
+  assert.equal(r.row.problems, TRAP_NOTE);
+});
+
+await test('trap note is added after other problems', async () => {
+  const r = await submit({ ...good, email: 'nope', lph_x7q: 'x' }, turnstile(true));
+  assert.match(r.row.problems, /^email looks wrong .*; The hidden spam-trap field/);
+});
+
+await test('decideSpam: Turnstile always decides', () => {
+  assert.deepEqual(decideSpam(false, { status: 'ok', reason: null }), { status: 'ok', reason: null, note: null });
+  assert.equal(decideSpam(false, { status: 'unverified', reason: 'x' }).status, 'unverified');
+  assert.equal(decideSpam(true, { status: 'ok', reason: null }).status, 'ok');
+  assert.equal(decideSpam(true, { status: 'spam', reason: 'r' }).status, 'spam');
+  assert.equal(decideSpam(true, { status: 'unverified', reason: 'r' }).status, 'spam');
+});
+
+await test('contact.html trap: nonsense name/label/autocomplete, off screen, hidden, no Tab stop', () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  const input = html.match(/<input[^>]*name="lph_x7q"[^>]*>/s)?.[0];
+  assert.ok(input, 'trap input with name="lph_x7q" exists');
+  assert.equal(HONEYPOT, 'lph_x7q');
+  assert.match(input, /tabindex="-1"/);
+  assert.match(input, /autocomplete="lph-x7q-ignore"/);
+  assert.match(input, /data-1p-ignore/);
+  const wrap = html.match(/<div class="lph-x" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(wrap, 'wrapper is aria-hidden');
+  // Nothing autofill could recognize in the trap's name, id or label.
+  assert.doesNotMatch(wrap, /website|company|url|phone|email|name=\"name|address|org|tel|fax/i);
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lph-x \{ position: absolute; left: -10000px;/);
+  assert.doesNotMatch(html, /company_site/);
 });
 
 await test('Turnstile fails: saved as spam, no push', async () => {

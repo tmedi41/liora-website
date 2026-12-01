@@ -59,10 +59,13 @@
 
     <form id="inquiry-form" action="/api/inquiry" method="POST">
 
-      <!-- Spam trap: hidden from people (and screen readers); bots fill it in. -->
-      <div class="hp-field" aria-hidden="true">
-        <label for="company_site">Company website</label>
-        <input type="text" id="company_site" name="company_site" tabindex="-1" autocomplete="off">
+      <!-- Spam trap: off screen, hidden from screen readers, skipped by Tab. Its name, label and
+           autocomplete value match nothing browsers or password managers know, so autofill
+           leaves it empty; simple bots fill every field. -->
+      <div class="lph-x" aria-hidden="true">
+        <label for="lph_x7q">Leave this empty</label>
+        <input type="text" id="lph_x7q" name="lph_x7q" value="" tabindex="-1" autocomplete="lph-x7q-ignore"
+               data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
       </div>
       <input type="hidden" name="intent" id="intent" value="">
 

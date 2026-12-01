@@ -11,7 +11,7 @@
 // Once the request gets here, a real visitor always sees "thank you": spam is quietly
 // filed as spam, and if saving fails they're told to email instead.
 import {
-  HONEYPOT, MAX_BODY_BYTES, allowedOrigin, checkTurnstile, parseInquiry, pushMessage,
+  HONEYPOT, HONEYPOT_OLD, MAX_BODY_BYTES, allowedOrigin, checkTurnstile, decideSpam, parseInquiry, pushMessage,
 } from '../_lib/inquiry.js';
 import { pushToAll } from '../_lib/webpush.js';
 
@@ -51,12 +51,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const inq = parseInquiry(fields, page);
   let spam;
-  if (fields[HONEYPOT]) spam = { status: 'spam', reason: 'hidden field filled in (bot)' };
-  else if (inq.empty) spam = { status: 'spam', reason: 'empty form' };
+  if (inq.empty) spam = { status: 'spam', reason: 'empty form', note: null };
   else {
-    spam = await checkTurnstile(fields['cf-turnstile-response'], env.TURNSTILE_SECRET,
+    // Always ask Turnstile, even if the trap is filled: it is the stronger signal.
+    const turnstile = await checkTurnstile(fields['cf-turnstile-response'], env.TURNSTILE_SECRET,
       request.headers.get('CF-Connecting-IP'));
+    spam = decideSpam(Boolean(fields[HONEYPOT] || fields[HONEYPOT_OLD]), turnstile);
   }
+  if (spam.note) inq.problems = inq.problems ? `${inq.problems}; ${spam.note}` : spam.note;
 
   if (!env.INBOX) {
     console.error('Inquiry not saved: the INBOX (liora-inbox) binding is missing');

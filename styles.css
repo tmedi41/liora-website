@@ -1107,7 +1107,7 @@ em.accent.on-dark { color: var(--gold-light); }
 .contact-hero .page-hero-inner > :last-child, .faq-hero .page-hero-inner > :last-child { margin-bottom: 0; }
 
 /* ---------- INQUIRY FORM: spam trap, Turnstile, thank-you ---------- */
-.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.lph-x { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .turnstile-slot:not(:empty) { margin-bottom: 1.6rem; }
 .form-sent { text-align: center; padding: 2rem 0 2.5rem; outline: none; }
 .form-sent .display { margin: 0.6rem 0 1rem; }
