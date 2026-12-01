@@ -1039,3 +1039,10 @@ em.accent.on-dark { color: var(--gold-light); }
 .inc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2rem; font-size: 0.94rem; }
 .inc-links a { color: var(--gold); border-bottom: 1px solid rgba(138,111,69,0.4); }
 .inc-links a:hover { color: var(--green); border-bottom-color: var(--green); }
+
+/* Jump link offset */
+/* Sticky header (~67px desktop, ~66px at <=940px) plus ~24px breathing room. */
+#backdrops, #branded { scroll-margin-top: 5.75rem; }
+@media (max-width: 940px) {
+  #backdrops, #branded { scroll-margin-top: 5.5rem; }
+}

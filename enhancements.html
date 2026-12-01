@@ -297,5 +297,29 @@
   });
 })();
 </script>
+<script>
+/* Jump link fix: web fonts reflow the page after the browser's initial
+   anchor scroll, so re-scroll once to #backdrops / #branded when fonts are
+   ready, unless the visitor has already scrolled or touched the page. */
+(function () {
+  var id = location.hash.slice(1);
+  if ((id !== 'backdrops' && id !== 'branded') || !document.fonts) return;
+  var target = document.getElementById(id);
+  if (!target) return;
+  // The site's smooth scroll-behavior would let the browser's in-flight
+  // anchor animation override our correction, so jump instantly this load.
+  var root = document.documentElement;
+  root.style.scrollBehavior = 'auto';
+  var interacted = false;
+  var events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  function mark() { interacted = true; }
+  events.forEach(function (e) { addEventListener(e, mark, { passive: true, once: true }); });
+  document.fonts.ready.then(function () {
+    events.forEach(function (e) { removeEventListener(e, mark); });
+    if (!interacted) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    root.style.scrollBehavior = '';
+  });
+})();
+</script>
 </body>
 </html>
