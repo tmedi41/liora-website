@@ -145,13 +145,13 @@ img { max-width: 100%; }
 
 /* ---------- TYPOGRAPHY PATTERNS ---------- */
 .kicker {
-  font-family: var(--font-cursive);
-  font-style: normal;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
   font-size: clamp(1.75rem, 3.2vw, 2.4rem);
   line-height: 1.15;
   letter-spacing: 0.01em;
-  color: var(--gold);
+  color: var(--charcoal);
   margin: 0 0 0.7rem;
 }
 .kicker.on-dark { color: var(--gold-light); }
@@ -190,8 +190,8 @@ em.accent.on-dark { color: var(--gold-light); }
 }
 /* "Enhancements" label — cursive script matching em.accent "yours." */
 .enhancements-hero .kicker {
-  font-family: var(--font-cursive);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 500;
   font-size: clamp(2.4rem, 6vw, 6rem);
   line-height: 0.98;
   letter-spacing: 0;
@@ -331,7 +331,7 @@ em.accent.on-dark { color: var(--gold-light); }
 
 /* Scoped text overrides for the reveal section */
 .reveal .kicker {
-  color: var(--green);
+  color: var(--charcoal);
   font-size: clamp(3.2rem, 5.85vw, 4.35rem);
   max-width: 26rem;
   margin-left: auto;
@@ -546,7 +546,7 @@ em.accent.on-dark { color: var(--gold-light); }
   }
 }
 #how-to-book .kicker {
-  color: var(--gold);
+  color: var(--charcoal);
   font-size: clamp(2.45rem, 4.5vw, 3.35rem);
 }
 #how-to-book .step-num { color: rgba(79, 85, 38, 0.2); }
@@ -691,7 +691,7 @@ em.accent.on-dark { color: var(--gold-light); }
 .faq-group { max-width: 62.5rem; margin: 0 auto clamp(3.5rem, 6vw, 5.5rem); }
 .faq-group:last-child { margin-bottom: 0; }
 .faq-cat { text-align: center; margin-bottom: clamp(1.75rem, 3.4vw, 2.75rem); }
-.faq-cat span { font-family: var(--font-cursive); font-style: normal; font-weight: 400; font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; color: var(--gold); }
+.faq-cat span { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; color: var(--charcoal); }
 .faq-items { border-top: 1px solid rgba(36,64,58,0.16); }
 .faq-item { border-bottom: 1px solid rgba(36,64,58,0.16); }
 .faq-item summary {
@@ -1000,3 +1000,42 @@ em.accent.on-dark { color: var(--gold-light); }
   font-size: 20px;
   font-weight: bold;
 }
+
+/* Enhancements layout */
+/* Spotlight Glam: text beside a 320px video on desktop; stacked with a 260px centered video on mobile. */
+.enh-glam .feature-row { max-width: 60rem; margin: 0 auto; }
+.enh-glam .feature-media { flex: 0 0 20rem; }
+/* Add-on cards: same surface, border and padding as the package cards. */
+.enh-addons { padding-top: 0; }
+.enh-label { text-align: center; max-width: 44rem; margin: 0 auto clamp(1.5rem, 3vw, 2.25rem); }
+.enh-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); grid-auto-rows: 1fr; align-items: stretch; max-width: 72rem; margin: 0 auto; }
+.enh-card { background: var(--cream-card); border: 1px solid rgba(36,64,58,0.16); padding: clamp(1.75rem, 2.8vw, 2.75rem); display: flex; flex-direction: column; }
+.enh-card .kicker { font-size: clamp(1.75rem, 2.6vw, 2.2rem); margin-bottom: 0; }
+.enh-card .pkg-pricing { margin-bottom: 1rem; }
+.enh-card .pkg-pricing p { margin-top: 0.25rem; }
+.enh-card .lede { margin: 0 0 0.75rem; max-width: none; }
+.enh-teaser { text-align: center; max-width: 44rem; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; opacity: 0.75; }
+.enh-teaser strong { font-weight: 500; }
+@media (max-width: 1099px) {
+  .enh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .enh-glam .feature-media { flex: none; width: 16.25rem; }
+}
+@media (max-width: 680px) {
+  .enh-cards { grid-template-columns: 1fr; grid-auto-rows: auto; max-width: 30rem; }
+}
+
+/* Kicker accent: a thin gold line above each kicker (centered; left-aligned where the text is). */
+.kicker::before, .faq-cat::before { content: ""; display: block; width: 2rem; height: 1px; background: var(--gold); margin: 0 auto 0.6rem; }
+.feature-copy .kicker::before, .enh-card .kicker::before { margin-left: 0; }
+.kicker.on-dark::before, #coverage .kicker::before { background: var(--gold-light); }
+
+/* Enhancements groups */
+.enh-group { margin: 0; padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4.5rem) 0; text-align: center; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--charcoal); }
+
+/* Homepage included */
+.inc-section .section-head { margin-bottom: 1.25rem; }
+.inc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2rem; font-size: 0.94rem; }
+.inc-links a { color: var(--gold); border-bottom: 1px solid rgba(138,111,69,0.4); }
+.inc-links a:hover { color: var(--green); border-bottom-color: var(--green); }
