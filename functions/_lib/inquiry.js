@@ -131,7 +131,8 @@ export function parseInquiry(fields, page) {
     email,
     phone,
     event_date: eventDate,
-    event_type: clip(get('event_type'), 100),
+    // The "Choose one" placeholder is disabled so browsers never send it; drop it if a script does.
+    event_type: /^\s*choose one\s*$/i.test(get('event_type') || '') ? null : clip(get('event_type'), 100),
     venue: clip(get('venue'), 300),
     message: clip(get('message'), 5000),
     details_json: Object.keys(details).length ? JSON.stringify(details) : null,

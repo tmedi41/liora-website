@@ -390,8 +390,18 @@ await test('homepage: corporate button and Google review links; contact pre-sele
   // The section order: Included, For brands & teams, Coverage ... FAQ, Kind words, Start with the date.
   const order = ['id="included"', 'id="brands"', 'id="coverage"', 'id="faq"', 'id="reviews"', 'id="inquire"'].map((x) => home.indexOf(x));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `section order ${order}`);
+  assert.match(contact, /<select id="event_type" name="event_type" required>\s*<option value="" disabled selected>Choose one<\/option>/);
   assert.match(contact, /<option value="Brand \/ Corporate">/);
   assert.match(contact, /params\.get\('type'\)[^\n]*=== 'corporate'\) document\.getElementById\('event_type'\)\.value = 'Brand \/ Corporate'/);
+});
+
+await test('event type: missing or the "Choose one" placeholder is saved as empty', async () => {
+  for (const v of [undefined, '', 'Choose one', ' choose ONE ']) {
+    const r = parseInquiry({ ...good, event_type: v }, '/contact.html');
+    assert.equal(r.event_type, null, `event_type ${JSON.stringify(v)}`);
+    assert.ok(!pushMessage(r).body.includes('Choose one'));
+  }
+  assert.equal(parseInquiry({ ...good, event_type: 'Brand / Corporate' }, '/').event_type, 'Brand / Corporate');
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
