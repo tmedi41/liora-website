@@ -387,8 +387,8 @@ await test('homepage: corporate button and Google review links; contact pre-sele
   const reviews = home.match(/<a href="https:\/\/share\.google\/HSGGs8JVuBQkYV2aM"[^>]*>/g) || [];
   assert.equal(reviews.length, 2);
   for (const a of reviews) assert.match(a, /target="_blank" rel="noopener"/);
-  // The section order: Included, For brands & teams, Coverage ... FAQ, Kind words, Start with the date.
-  const order = ['id="included"', 'id="brands"', 'id="coverage"', 'id="faq"', 'id="reviews"', 'id="inquire"'].map((x) => home.indexOf(x));
+  // The section order: Packages, For brands & teams, Coverage ... FAQ, Kind words, Start with the date.
+  const order = ['id="experiences"', 'id="brands"', 'id="coverage"', 'id="faq"', 'id="reviews"', 'id="inquire"'].map((x) => home.indexOf(x));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `section order ${order}`);
   assert.match(contact, /<select id="event_type" name="event_type" required>\s*<option value="" disabled selected>Choose one<\/option>/);
   assert.match(contact, /<option value="Brand \/ Corporate">/);
@@ -402,6 +402,13 @@ await test('event type: missing or the "Choose one" placeholder is saved as empt
     assert.ok(!pushMessage(r).body.includes('Choose one'));
   }
   assert.equal(parseInquiry({ ...good, event_type: 'Brand / Corporate' }, '/').event_type, 'Brand / Corporate');
+});
+
+await test('no page links to the removed homepage #included section', async () => {
+  for (const page of ['index.html', 'faq.html', 'enhancements.html', 'contact.html']) {
+    const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
+    assert.ok(!/#included\b|id="included"/.test(html), `${page} still references #included`);
+  }
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

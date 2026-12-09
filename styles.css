@@ -1262,3 +1262,10 @@ em.accent.on-dark { color: var(--gold-light); }
 .rev-all a { color: var(--gold); border-bottom: 1px solid rgba(138,111,69,0.4); }
 .rev-all a:hover { color: var(--green); border-bottom-color: var(--green); }
 @media (max-width: 680px) { .rev-grid { grid-template-columns: 1fr; max-width: 30rem; } }
+
+/* Packages link row: three outline pills in one row; on phones, one per row at one width. */
+.pkg-links { margin-top: 1.25rem; }
+@media (max-width: 599px) {
+  .pkg-links { flex-direction: column; align-items: center; }
+  .pkg-links .btn-pill-outline { width: 100%; max-width: 18rem; }
+}
