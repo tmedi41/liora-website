@@ -1123,3 +1123,14 @@ em.accent.on-dark { color: var(--gold-light); }
 @media (min-width: 1100px) {
   .enh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Contact fields */
+/* Package and guest selects, start and end times: 44px tap targets. An empty time input on
+   iPhone keeps its full height and sits left-aligned like the other fields. */
+#inquiry-form #package, #inquiry-form #guests, #inquiry-form .cf-time { min-height: 2.75rem; }
+#inquiry-form .cf-time { text-align: left; }
+#inquiry-form .cf-time::-webkit-date-and-time-value { text-align: left; }
+/* Live "That's 4 hours." line under the times; hidden until both times are filled in. */
+.cf-duration { margin: -0.9rem 0 1.6rem; font-size: 0.85rem; font-weight: 400; color: #2a2a2a; }
+.cf-duration:empty { display: none; }
+.cf-duration.is-error { color: var(--gold); border-left: 2px solid var(--gold); padding-left: 0.75rem; }

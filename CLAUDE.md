@@ -33,6 +33,11 @@ Never commit secrets. Local secrets go in `.dev.vars` (gitignored).
 
 - Saves each inquiry to `liora-inbox.inquiries` and sends a web push ("New inquiry: name ·
   type · date") to the phones in `liora-inbox.push_subscriptions`. The CRM imports the rows.
+- Package, guest count and start/end time travel in `details_json` under the keys `Package`,
+  `Guests`, `Start time`, `End time` (HH:MM) and `Hours` (an end before the start is the next
+  day). The CRM's `functions/_lib/intake.js` maps Package and the times into the event's own
+  fields; rename a key on both sides together. Homepage package buttons link
+  `contact.html?package=signature|grand|elite` to pre-select it.
 - **Spam:** Cloudflare Turnstile (site key in `contact.html`, public; localhost uses the test
   key) + a hidden trap field `lph_x7q`. Turnstile always decides: trap filled but Turnstile
   passed = kept as a real lead with a note (browser autofill can fill hidden fields). Spam is

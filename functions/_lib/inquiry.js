@@ -62,6 +62,20 @@ function validDate(v) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : null;
 }
 
+// "HH:MM" (24-hour, what <input type="time"> sends; seconds dropped) or null.
+export function validTime(v) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.exec(v || '');
+  return m ? `${m[1]}:${m[2]}` : null;
+}
+
+// Booth hours from start to end. An end earlier than the start is the next day
+// (21:00 -> 01:00 = 4). Equal times = 0 (not a real booking). Rounded to the minute.
+export function eventHours(start, end) {
+  const min = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const total = (min(end) - min(start) + 1440) % 1440;
+  return Math.round((total / 60) * 100) / 100;
+}
+
 // Form fields -> a liora-inbox row (plus the problems found). Never throws.
 export function parseInquiry(fields, page) {
   const get = (k) => (typeof fields[k] === 'string' ? fields[k] : null);
@@ -79,7 +93,28 @@ export function parseInquiry(fields, page) {
   if (rawDate && !eventDate) problems.push(`event date not understood (${rawDate})`);
   if (phone && phone.replace(/\D/g, '').length < 7) problems.push(`phone looks short (${phone})`);
 
+  // Package, guests and times go into details_json under these exact keys. The CRM import
+  // (liora-crm functions/_lib/intake.js) reads "Package", "Start time" and "End time" into
+  // the event's own fields; anything else shows as a line in the event notes. No new inbox
+  // columns, so an older CRM still works: it just shows them as note lines.
   const details = {};
+  const pkg = clip(get('package'), 60);
+  if (pkg) details.Package = pkg; // "Not sure yet" sends an empty value
+  const guests = clip(get('guests'), 40);
+  if (guests) details.Guests = guests;
+  const startRaw = clip(get('start_time'), 10);
+  const endRaw = clip(get('end_time'), 10);
+  const start = validTime(startRaw);
+  const end = validTime(endRaw);
+  if (startRaw && !start) problems.push(`start time not understood (${startRaw})`);
+  if (endRaw && !end) problems.push(`end time not understood (${endRaw})`);
+  if (start) details['Start time'] = start;
+  if (end) details['End time'] = end;
+  if (start && end) {
+    const hours = eventHours(start, end);
+    if (hours) details.Hours = hours;
+    else problems.push('start and end time are the same');
+  }
   const enh = clip(get('enhancements'), 500);
   if (enh) details.Enhancements = enh;
   const intent = clip(get('intent'), 20);

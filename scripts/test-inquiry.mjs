@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  HONEYPOT, TRAP_NOTE, allowedOrigin, checkTurnstile, decideSpam, parseInquiry, pushMessage,
+  HONEYPOT, TRAP_NOTE, allowedOrigin, checkTurnstile, decideSpam, eventHours, parseInquiry, pushMessage, validTime,
 } from '../functions/_lib/inquiry.js';
 import { onRequestPost } from '../functions/api/inquiry.js';
 
@@ -116,6 +116,48 @@ await test('parse: long fields are clipped', () => {
   const r = parseInquiry({ name: 'a'.repeat(1000), message: 'b'.repeat(9000) }, '/');
   assert.equal(r.name.length, 200);
   assert.equal(r.message.length, 5000);
+});
+
+await test('times: 6-9 PM = 3 hrs, 9 PM-1 AM = 4 hrs (next day), equal = 0, seconds dropped', () => {
+  assert.equal(eventHours('18:00', '21:00'), 3);
+  assert.equal(eventHours('21:00', '01:00'), 4);
+  assert.equal(eventHours('23:30', '00:15'), 0.75);
+  assert.equal(eventHours('19:00', '19:00'), 0);
+  assert.equal(validTime('21:00:00'), '21:00');
+  for (const bad of ['', '24:00', '9:00', '21:60', 'noon', null]) assert.equal(validTime(bad), null);
+});
+
+await test('parse: package, guests and times go into details for the CRM', () => {
+  const evening = parseInquiry({ ...good, package: 'The Grand', guests: '100–200', start_time: '18:00', end_time: '21:00' }, '/contact');
+  assert.equal(evening.problems, null);
+  assert.deepEqual(JSON.parse(evening.details_json), {
+    Package: 'The Grand', Guests: '100–200', 'Start time': '18:00', 'End time': '21:00', Hours: 3,
+    Enhancements: 'Prop Table, Extra Hour', Clicked: 'Book Now',
+  });
+  const late = JSON.parse(parseInquiry({ ...good, guests: '300+', start_time: '21:00', end_time: '01:00' }, '/contact').details_json);
+  assert.equal(late.Hours, 4);
+  assert.equal(late['End time'], '01:00');
+  assert.ok(!('Package' in late), '"Not sure yet" sends no package');
+});
+
+await test('parse: same start/end or bad times are noted; an old cached form without them is fine', () => {
+  assert.match(parseInquiry({ ...good, start_time: '19:00', end_time: '19:00' }, '/').problems, /same/);
+  assert.match(parseInquiry({ ...good, start_time: '7pm', end_time: '21:00' }, '/').problems, /start time not understood/);
+  const old = parseInquiry(good, '/contact.html');
+  assert.equal(old.problems, null);
+  assert.deepEqual(Object.keys(JSON.parse(old.details_json)), ['Enhancements', 'Clicked']);
+});
+
+await test('contact.html: new fields, required ones, package pre-select from each homepage card', () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  const idx = (s) => html.indexOf(s);
+  assert.ok(idx('id="event_date"') < idx('id="package"') && idx('id="package"') < idx('id="start_time"'));
+  assert.match(html, /<select id="guests" name="guests" required>/);
+  assert.match(html, /<input type="time" id="start_time" name="start_time"[^>]*required/);
+  assert.match(html, /<input type="time" id="end_time" name="end_time"[^>]*required/);
+  assert.match(html, /<option value="" selected>Not sure yet<\/option>/);
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const p of ['signature', 'grand', 'elite']) assert.ok(home.includes(`package=${p}"`), `homepage links ?package=${p}`);
 });
 
 await test('turnstile: pass, fail, our-config error, outage, missing token/secret', async () => {
