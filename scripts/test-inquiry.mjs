@@ -380,4 +380,18 @@ await test('middleware blocks private files, including encoded and ../ tricks', 
   }
 });
 
+await test('homepage: corporate button and Google review links; contact pre-selects Brand / Corporate', async () => {
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const contact = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  assert.match(home, /<a class="btn-pill" href="contact\.html\?type=corporate">Plan a corporate event<\/a>/);
+  const reviews = home.match(/<a href="https:\/\/share\.google\/HSGGs8JVuBQkYV2aM"[^>]*>/g) || [];
+  assert.equal(reviews.length, 2);
+  for (const a of reviews) assert.match(a, /target="_blank" rel="noopener"/);
+  // The section order: Included, For brands & teams, Coverage ... FAQ, Kind words, Start with the date.
+  const order = ['id="included"', 'id="brands"', 'id="coverage"', 'id="faq"', 'id="reviews"', 'id="inquire"'].map((x) => home.indexOf(x));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `section order ${order}`);
+  assert.match(contact, /<option value="Brand \/ Corporate">/);
+  assert.match(contact, /params\.get\('type'\)[^\n]*=== 'corporate'\) document\.getElementById\('event_type'\)\.value = 'Brand \/ Corporate'/);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

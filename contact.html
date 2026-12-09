@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261209-4">
+<link rel="stylesheet" href="styles.css?v=20261209-5">
 </head>
 <body>
 
@@ -274,6 +274,8 @@
   var PACKAGES = { signature: 'The Signature', grand: 'The Grand', elite: 'The Liora Elite' };
   var pkg = PACKAGES[(params.get('package') || '').toLowerCase()];
   if (pkg) document.getElementById('package').value = pkg;
+  // The homepage "Plan a corporate event" button links here with ?type=corporate.
+  if ((params.get('type') || '').toLowerCase() === 'corporate') document.getElementById('event_type').value = 'Brand / Corporate';
 
   // Start/end times: an end earlier than the start ends after midnight (9 PM–1 AM = 4 hours).
   var startInput = document.getElementById('start_time');
