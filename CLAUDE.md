@@ -38,6 +38,9 @@ Never commit secrets. Local secrets go in `.dev.vars` (gitignored).
   day). The CRM's `functions/_lib/intake.js` maps Package and the times into the event's own
   fields; rename a key on both sides together. Homepage package buttons link
   `contact.html?package=signature|grand|elite` to pre-select it.
+- Also in `details_json`, shown as CRM note lines: `Heard about us` (required dropdown) and
+  `SMS consent` (`Yes`/`No`). The SMS checkbox comes before a hidden `sms_consent=No` input
+  and the function keeps a name's first value, so unticked = No without JavaScript.
 - **Spam:** Cloudflare Turnstile (site key in `contact.html`, public; localhost uses the test
   key) + a hidden trap field `lph_x7q`. Turnstile always decides: trap filled but Turnstile
   passed = kept as a real lead with a note (browser autofill can fill hidden fields). Spam is

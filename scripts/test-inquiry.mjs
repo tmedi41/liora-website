@@ -148,6 +148,40 @@ await test('parse: same start/end or bad times are noted; an old cached form wit
   assert.deepEqual(Object.keys(JSON.parse(old.details_json)), ['Enhancements', 'Clicked']);
 });
 
+await test('parse: "Heard about us" and "SMS consent" go into details', () => {
+  const d = (f) => JSON.parse(parseInquiry({ ...good, ...f }, '/contact').details_json);
+  assert.equal(d({ heard_about: 'Planner or venue', sms_consent: 'No' })['Heard about us'], 'Planner or venue');
+  assert.equal(d({ sms_consent: 'Yes' })['SMS consent'], 'Yes');
+  assert.equal(d({ sms_consent: 'No' })['SMS consent'], 'No');
+  assert.ok(!('SMS consent' in d({})), 'old cached form: nothing recorded');
+  assert.ok(!('SMS consent' in d({ sms_consent: 'maybe' })), 'only Yes/No');
+});
+
+await test('SMS box: ticked sends "Yes" first, unticked only the hidden "No" (first value kept)', async () => {
+  for (const [ticked, want] of [[true, 'Yes'], [false, 'No']]) {
+    const body = new URLSearchParams(good);
+    if (ticked) body.append('sms_consent', 'Yes');
+    body.append('sms_consent', 'No'); // the hidden input comes after the checkbox in contact.html
+    const INBOX = fakeInbox();
+    const restore = withFetch(turnstile(true), []);
+    try {
+      await onRequestPost({ request: new Request('https://lioraphoto.co/api/inquiry', { method: 'POST', body, headers: { Origin: 'https://lioraphoto.co', Accept: 'application/json' } }), env: { TURNSTILE_SECRET: 's', INBOX } });
+    } finally { restore(); }
+    assert.equal(JSON.parse(INBOX.rows[0].details_json)['SMS consent'], want);
+  }
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('type="checkbox" name="sms_consent" value="Yes"') < html.indexOf('type="hidden" name="sms_consent" value="No"'), 'checkbox before hidden');
+  assert.ok(!/name="sms_consent" value="Yes" checked/.test(html), 'unchecked by default');
+});
+
+await test('contact.html: heard-about is required; no Prop Table anywhere on the site', () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  assert.match(html, /<select id="heard_about" name="heard_about" required>/);
+  for (const page of ['index.html', 'faq.html', 'enhancements.html', 'contact.html']) {
+    assert.ok(!/Prop Table/.test(readFileSync(new URL(`../${page}`, import.meta.url), 'utf8')), `${page} mentions Prop Table`);
+  }
+});
+
 await test('contact.html: new fields, required ones, package pre-select from each homepage card', () => {
   const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
   const idx = (s) => html.indexOf(s);

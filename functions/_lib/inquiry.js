@@ -115,6 +115,12 @@ export function parseInquiry(fields, page) {
     if (hours) details.Hours = hours;
     else problems.push('start and end time are the same');
   }
+  const heard = clip(get('heard_about'), 60);
+  if (heard) details['Heard about us'] = heard;
+  // The form always sends "No" (hidden) unless the box is ticked ("Yes" comes first).
+  // Missing = an old cached form that never asked, so nothing is recorded.
+  const sms = get('sms_consent');
+  if (sms === 'Yes' || sms === 'No') details['SMS consent'] = sms;
   const enh = clip(get('enhancements'), 500);
   if (enh) details.Enhancements = enh;
   const intent = clip(get('intent'), 20);

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261209-2">
+<link rel="stylesheet" href="styles.css?v=20261209-3">
 </head>
 <body>
 
@@ -86,6 +86,10 @@
         <div class="field">
           <label for="phone">Phone</label>
           <input type="tel" id="phone" name="phone">
+          <!-- Unchecked sends only the hidden "No"; checked sends "Yes" first, and the form
+               function keeps the first value of a name. An old cached form sends neither. -->
+          <label class="sms-consent"><input type="checkbox" name="sms_consent" value="Yes"> Text me about my inquiry. Msg &amp; data rates may apply. Reply STOP to opt out.</label>
+          <input type="hidden" name="sms_consent" value="No">
         </div>
         <div class="field">
           <label for="event_date">Event date</label>
@@ -149,12 +153,26 @@
         <div class="enh-options">
           <label class="enh-option"><input type="checkbox" value="Spotlight Glam" data-enhancement> Spotlight Glam</label>
           <label class="enh-option"><input type="checkbox" value="Scrapbook Guest Book" data-enhancement> Scrapbook Guest Book</label>
-          <label class="enh-option"><input type="checkbox" value="Prop Table" data-enhancement> Prop Table</label>
           <label class="enh-option"><input type="checkbox" value="Lead Capture" data-enhancement> Lead Capture</label>
           <label class="enh-option"><input type="checkbox" value="Extra Hour" data-enhancement> Extra Hour</label>
         </div>
         <input type="hidden" name="enhancements" id="enhancements" value="">
       </fieldset>
+
+      <div class="field">
+        <label for="heard_about">How did you hear about us?</label>
+        <select id="heard_about" name="heard_about" required>
+          <option value="" disabled selected>Choose one</option>
+          <option value="Instagram">Instagram</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Google">Google</option>
+          <option value="Friend or family">Friend or family</option>
+          <option value="Saw the booth at an event">Saw the booth at an event</option>
+          <option value="Planner or venue">Planner or venue</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
 
       <div class="field">
         <label for="message">Tell us about your event</label>
@@ -220,7 +238,7 @@
 </script>
 <script>
 /* Contact enhancements: copy every checked box into the single "enhancements"
-   field (e.g. "Spotlight Glam, Prop Table") so the inquiry carries all choices. */
+   field (e.g. "Spotlight Glam, Extra Hour") so the inquiry carries all choices. */
 (function () {
   var hidden = document.getElementById('enhancements');
   if (!hidden) return;
