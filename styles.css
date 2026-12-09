@@ -1207,12 +1207,9 @@ em.accent.on-dark { color: var(--gold-light); }
   cursor: pointer;
 }
 /* Enhancements: bordered tiles, the whole tile clickable, highlighted when checked.
-   2 across (tablet) and 1 (phone) come from the .enh-options rules above. */
+   2 across on desktop and tablet, 1 on phones (the .enh-options rules above). */
 .contact-form-section .enh-field legend { margin-bottom: 0.65rem; }
 .contact-form-section .enh-options { gap: 0.75rem; }
-@media (min-width: 1024px) {
-  .contact-form-section .enh-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 .contact-form-section .field .enh-option {
   min-height: 3.25rem;
   padding: 0.75rem 1rem;
