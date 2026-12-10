@@ -1128,11 +1128,8 @@ em.accent.on-dark { color: var(--gold-light); }
 }
 
 /* Contact fields */
-/* Package and guest selects, start and end times: 44px tap targets. An empty time input on
-   iPhone keeps its full height and sits left-aligned like the other fields. */
-#inquiry-form #package, #inquiry-form #guests, #inquiry-form .cf-time { min-height: 2.75rem; }
-#inquiry-form .cf-time { text-align: left; }
-#inquiry-form .cf-time::-webkit-date-and-time-value { text-align: left; }
+/* Package, guest and time selects: 44px tap targets. */
+#inquiry-form #package, #inquiry-form #guests, #inquiry-form #start_time, #inquiry-form #end_time { min-height: 2.75rem; }
 /* Live "That's 4 hours." line under the times; hidden until both times are filled in. */
 .cf-duration { margin: -0.9rem 0 1.6rem; font-size: 0.85rem; font-weight: 400; color: #2a2a2a; }
 .cf-duration:empty { display: none; }
@@ -1275,11 +1272,10 @@ em.accent.on-dark { color: var(--gold-light); }
 #brands.section { padding-top: clamp(24px, calc(18px + 1.524vw), 40px); }
 
 /* Contact form mobile fixes */
-/* Date and time inputs: iOS Safari gives them a native minimum width that pushed them past the
+/* Date input: iOS Safari gives it a native minimum width that pushed it past the
    card's right edge. Reset the native look (tapping still opens the iOS picker) and let them
    shrink to the column like the other fields; height, radius and fill come from the rules above. */
-.contact-form-section .field input[type="date"],
-.contact-form-section .field input[type="time"] {
+.contact-form-section .field input[type="date"] {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -1290,8 +1286,7 @@ em.accent.on-dark { color: var(--gold-light); }
   text-align: left;
   line-height: 3.25rem; /* centers the value vertically once the native flex layout is reset */
 }
-.contact-form-section .field input[type="date"]::-webkit-date-and-time-value,
-.contact-form-section .field input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.contact-form-section .field input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* Grid items default to min-width:auto, so a wide control could stretch its column; never sideways scroll. */
 .contact-form-section .field-row > * { min-width: 0; }
 .contact-form-section .form-wrap { max-width: min(50rem, 100%); overflow-wrap: anywhere; }
@@ -1301,9 +1296,9 @@ em.accent.on-dark { color: var(--gold-light); }
 .contact-form-section .field label,
 .contact-form-section .enh-field legend { font-family: var(--font-body); }
 
-/* Empty date/time hint. iOS shows an empty date or time field as a blank box (other browsers draw
-   their own mm/dd/yyyy and --:--), so only iOS Safari gets it: a page script marks a .field
-   "cf-empty" while its input has no value; the hint is never part of the value. */
+/* Empty Event date hint. iOS shows an empty date field as a blank box (other browsers draw
+   their own mm/dd/yyyy), so only iOS Safari gets it: a page script marks the .field "cf-empty"
+   while its input has no value; the hint is never part of the value. */
 .contact-form-section .field[data-hint] { position: relative; }
 @supports (-webkit-touch-callout: none) {
   .contact-form-section .field[data-hint].cf-empty::after {

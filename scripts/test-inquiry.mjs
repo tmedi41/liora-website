@@ -187,8 +187,8 @@ await test('contact.html: new fields, required ones, package pre-select from eac
   const idx = (s) => html.indexOf(s);
   assert.ok(idx('id="event_date"') < idx('id="package"') && idx('id="package"') < idx('id="start_time"'));
   assert.match(html, /<select id="guests" name="guests" required>/);
-  assert.match(html, /<input type="time" id="start_time" name="start_time"[^>]*required/);
-  assert.match(html, /<input type="time" id="end_time" name="end_time"[^>]*required/);
+  assert.match(html, /<select id="start_time" name="start_time" required>/);
+  assert.match(html, /<select id="end_time" name="end_time" required aria-describedby="duration">/);
   assert.match(html, /<option value="" selected>Not sure yet<\/option>/);
   const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const p of ['signature', 'grand', 'elite']) assert.ok(home.includes(`package=${p}"`), `homepage links ?package=${p}`);
@@ -416,14 +416,38 @@ await test('contact form mobile fixes: date/time fit the card, body-font labels,
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const fixes = css.slice(css.indexOf('/* Contact form mobile fixes */'));
   assert.ok(css.includes('/* Contact form mobile fixes */'));
-  assert.match(fixes, /input\[type="date"\],\s*\.contact-form-section \.field input\[type="time"\] \{[^}]*min-width: 0;[^}]*-webkit-appearance: none;/);
+  assert.match(fixes, /\.field input\[type="date"\] \{[^}]*min-width: 0;[^}]*-webkit-appearance: none;/);
   assert.match(fixes, /\.field label,\s*\.contact-form-section \.enh-field legend \{ font-family: var\(--font-body\); \}/);
   assert.match(fixes, /@supports \(-webkit-touch-callout: none\)/);
   assert.match(html, /<div class="field" data-hint="Select date">\s*<label for="event_date">/);
-  assert.equal((html.match(/data-hint="Select time"/g) || []).length, 2);
+  assert.ok(!/Select time|type="time"|cf-time/.test(html + css), 'time-input leftovers');
   // Every rule in the section is scoped to the contact form.
   for (const sel of fixes.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g).map((x) => x.trim()).filter((x) => !x.startsWith('@')))
     for (const part of sel.split(',')) assert.match(part.trim(), /contact-form-section/, `unscoped selector: ${part}`);
+});
+
+await test('time dropdowns: 15-minute steps, 12-hour labels, HH:MM values the parser accepts', async () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  const opts = (id) => {
+    const sel = html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1];
+    return [...sel.matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)].map((m) => ({ v: m[1], attrs: m[2], label: m[3] }));
+  };
+  const label = (v, nd) => { const [h, m] = v.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}${nd ? ' (next day)' : ''}`; };
+  const steps = (from, to) => { const out = []; for (let t = from; t <= to; t += 15) out.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`); return out; };
+  for (const [id, want] of [
+    ['start_time', steps(7 * 60, 23 * 60 + 45).map((v) => [v, label(v)])],
+    ['end_time', [...steps(7 * 60 + 15, 23 * 60 + 45).map((v) => [v, label(v)]), ...steps(0, 120).map((v) => [v, label(v, true)])]],
+  ]) {
+    const o = opts(id);
+    assert.deepEqual([o[0].v, o[0].label, /disabled selected/.test(o[0].attrs)], ['', 'Choose a time', true], `${id} placeholder`);
+    assert.deepEqual(o.slice(1).map((x) => [x.v, x.label]), want, `${id} options`);
+    for (const x of o.slice(1)) assert.equal(validTime(x.v), x.v);
+  }
+  assert.equal(opts('end_time').find((x) => x.v === '01:00').label, '1:00 AM (next day)');
+  assert.equal(opts('start_time').find((x) => x.v === '18:30').label, '6:30 PM');
+  // A late booking from the dropdowns: 9 PM to 1 AM = 4 hours.
+  const d = JSON.parse(parseInquiry({ ...good, start_time: '21:00', end_time: '01:00' }, '/contact').details_json);
+  assert.deepEqual([d['Start time'], d['End time'], d.Hours], ['21:00', '01:00', 4]);
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

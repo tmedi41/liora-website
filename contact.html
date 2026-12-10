@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210-2">
+<link rel="stylesheet" href="styles.css?v=20261210-3">
 </head>
 <body>
 
@@ -121,13 +121,161 @@
       </div>
 
       <div class="field-row">
-        <div class="field" data-hint="Select time">
+        <div class="field">
           <label for="start_time">Start time</label>
-          <input type="time" id="start_time" name="start_time" class="cf-time" required>
+          <select id="start_time" name="start_time" required>
+            <option value="" disabled selected>Choose a time</option>
+            <option value="07:00">7:00 AM</option>
+            <option value="07:15">7:15 AM</option>
+            <option value="07:30">7:30 AM</option>
+            <option value="07:45">7:45 AM</option>
+            <option value="08:00">8:00 AM</option>
+            <option value="08:15">8:15 AM</option>
+            <option value="08:30">8:30 AM</option>
+            <option value="08:45">8:45 AM</option>
+            <option value="09:00">9:00 AM</option>
+            <option value="09:15">9:15 AM</option>
+            <option value="09:30">9:30 AM</option>
+            <option value="09:45">9:45 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="10:15">10:15 AM</option>
+            <option value="10:30">10:30 AM</option>
+            <option value="10:45">10:45 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="11:15">11:15 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="11:45">11:45 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="12:15">12:15 PM</option>
+            <option value="12:30">12:30 PM</option>
+            <option value="12:45">12:45 PM</option>
+            <option value="13:00">1:00 PM</option>
+            <option value="13:15">1:15 PM</option>
+            <option value="13:30">1:30 PM</option>
+            <option value="13:45">1:45 PM</option>
+            <option value="14:00">2:00 PM</option>
+            <option value="14:15">2:15 PM</option>
+            <option value="14:30">2:30 PM</option>
+            <option value="14:45">2:45 PM</option>
+            <option value="15:00">3:00 PM</option>
+            <option value="15:15">3:15 PM</option>
+            <option value="15:30">3:30 PM</option>
+            <option value="15:45">3:45 PM</option>
+            <option value="16:00">4:00 PM</option>
+            <option value="16:15">4:15 PM</option>
+            <option value="16:30">4:30 PM</option>
+            <option value="16:45">4:45 PM</option>
+            <option value="17:00">5:00 PM</option>
+            <option value="17:15">5:15 PM</option>
+            <option value="17:30">5:30 PM</option>
+            <option value="17:45">5:45 PM</option>
+            <option value="18:00">6:00 PM</option>
+            <option value="18:15">6:15 PM</option>
+            <option value="18:30">6:30 PM</option>
+            <option value="18:45">6:45 PM</option>
+            <option value="19:00">7:00 PM</option>
+            <option value="19:15">7:15 PM</option>
+            <option value="19:30">7:30 PM</option>
+            <option value="19:45">7:45 PM</option>
+            <option value="20:00">8:00 PM</option>
+            <option value="20:15">8:15 PM</option>
+            <option value="20:30">8:30 PM</option>
+            <option value="20:45">8:45 PM</option>
+            <option value="21:00">9:00 PM</option>
+            <option value="21:15">9:15 PM</option>
+            <option value="21:30">9:30 PM</option>
+            <option value="21:45">9:45 PM</option>
+            <option value="22:00">10:00 PM</option>
+            <option value="22:15">10:15 PM</option>
+            <option value="22:30">10:30 PM</option>
+            <option value="22:45">10:45 PM</option>
+            <option value="23:00">11:00 PM</option>
+            <option value="23:15">11:15 PM</option>
+            <option value="23:30">11:30 PM</option>
+            <option value="23:45">11:45 PM</option>
+          </select>
         </div>
-        <div class="field" data-hint="Select time">
+        <div class="field">
           <label for="end_time">End time</label>
-          <input type="time" id="end_time" name="end_time" class="cf-time" required aria-describedby="duration">
+          <select id="end_time" name="end_time" required aria-describedby="duration">
+            <option value="" disabled selected>Choose a time</option>
+            <option value="07:15">7:15 AM</option>
+            <option value="07:30">7:30 AM</option>
+            <option value="07:45">7:45 AM</option>
+            <option value="08:00">8:00 AM</option>
+            <option value="08:15">8:15 AM</option>
+            <option value="08:30">8:30 AM</option>
+            <option value="08:45">8:45 AM</option>
+            <option value="09:00">9:00 AM</option>
+            <option value="09:15">9:15 AM</option>
+            <option value="09:30">9:30 AM</option>
+            <option value="09:45">9:45 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="10:15">10:15 AM</option>
+            <option value="10:30">10:30 AM</option>
+            <option value="10:45">10:45 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="11:15">11:15 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="11:45">11:45 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="12:15">12:15 PM</option>
+            <option value="12:30">12:30 PM</option>
+            <option value="12:45">12:45 PM</option>
+            <option value="13:00">1:00 PM</option>
+            <option value="13:15">1:15 PM</option>
+            <option value="13:30">1:30 PM</option>
+            <option value="13:45">1:45 PM</option>
+            <option value="14:00">2:00 PM</option>
+            <option value="14:15">2:15 PM</option>
+            <option value="14:30">2:30 PM</option>
+            <option value="14:45">2:45 PM</option>
+            <option value="15:00">3:00 PM</option>
+            <option value="15:15">3:15 PM</option>
+            <option value="15:30">3:30 PM</option>
+            <option value="15:45">3:45 PM</option>
+            <option value="16:00">4:00 PM</option>
+            <option value="16:15">4:15 PM</option>
+            <option value="16:30">4:30 PM</option>
+            <option value="16:45">4:45 PM</option>
+            <option value="17:00">5:00 PM</option>
+            <option value="17:15">5:15 PM</option>
+            <option value="17:30">5:30 PM</option>
+            <option value="17:45">5:45 PM</option>
+            <option value="18:00">6:00 PM</option>
+            <option value="18:15">6:15 PM</option>
+            <option value="18:30">6:30 PM</option>
+            <option value="18:45">6:45 PM</option>
+            <option value="19:00">7:00 PM</option>
+            <option value="19:15">7:15 PM</option>
+            <option value="19:30">7:30 PM</option>
+            <option value="19:45">7:45 PM</option>
+            <option value="20:00">8:00 PM</option>
+            <option value="20:15">8:15 PM</option>
+            <option value="20:30">8:30 PM</option>
+            <option value="20:45">8:45 PM</option>
+            <option value="21:00">9:00 PM</option>
+            <option value="21:15">9:15 PM</option>
+            <option value="21:30">9:30 PM</option>
+            <option value="21:45">9:45 PM</option>
+            <option value="22:00">10:00 PM</option>
+            <option value="22:15">10:15 PM</option>
+            <option value="22:30">10:30 PM</option>
+            <option value="22:45">10:45 PM</option>
+            <option value="23:00">11:00 PM</option>
+            <option value="23:15">11:15 PM</option>
+            <option value="23:30">11:30 PM</option>
+            <option value="23:45">11:45 PM</option>
+            <option value="00:00">12:00 AM (next day)</option>
+            <option value="00:15">12:15 AM (next day)</option>
+            <option value="00:30">12:30 AM (next day)</option>
+            <option value="00:45">12:45 AM (next day)</option>
+            <option value="01:00">1:00 AM (next day)</option>
+            <option value="01:15">1:15 AM (next day)</option>
+            <option value="01:30">1:30 AM (next day)</option>
+            <option value="01:45">1:45 AM (next day)</option>
+            <option value="02:00">2:00 AM (next day)</option>
+          </select>
         </div>
       </div>
       <p class="cf-duration" id="duration" aria-live="polite"></p>
@@ -278,7 +426,7 @@
   // The homepage "Plan a corporate event" button links here with ?type=corporate.
   if ((params.get('type') || '').toLowerCase() === 'corporate') document.getElementById('event_type').value = 'Brand / Corporate';
 
-  // Empty date/time hint (shown by CSS on iOS only, where these fields are otherwise blank).
+  // Empty Event date hint (shown by CSS on iOS only, where the field is otherwise blank).
   document.querySelectorAll('.field[data-hint] input').forEach(function (el) {
     var mark = function () { el.closest('.field').classList.toggle('cf-empty', !el.value); };
     el.addEventListener('input', mark);
@@ -287,7 +435,8 @@
     mark();
   });
 
-  // Start/end times: an end earlier than the start ends after midnight (9 PM–1 AM = 4 hours).
+  // Start/end time dropdowns (values HH:MM, 24-hour): an end earlier than the start ends after
+  // midnight (9 PM–1 AM = 4 hours).
   var startInput = document.getElementById('start_time');
   var endInput = document.getElementById('end_time');
   var durationLine = document.getElementById('duration');
@@ -315,10 +464,8 @@
     var text = h && min ? plural(h, 'hour') + ' ' + plural(min, 'minute') : h ? plural(h, 'hour') : plural(min, 'minute');
     durationLine.textContent = "That's " + text + (e < s ? ', ending after midnight.' : '.');
   }
-  ['input', 'change'].forEach(function (type) {
-    startInput.addEventListener(type, updateDuration);
-    endInput.addEventListener(type, updateDuration);
-  });
+  startInput.addEventListener('change', updateDuration);
+  endInput.addEventListener('change', updateDuration);
   updateDuration();
   if (params.get('sent') === '1') showSent();
   if (params.get('sent') === '0') errorBox.hidden = false;
