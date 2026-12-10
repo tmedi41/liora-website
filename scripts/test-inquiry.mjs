@@ -450,4 +450,33 @@ await test('time dropdowns: 15-minute steps, 12-hour labels, HH:MM values the pa
   assert.deepEqual([d['Start time'], d['End time'], d.Hours], ['21:00', '01:00', 4]);
 });
 
+await test('duration line: overnight only via "(next day)" end times; earlier same-day end or same time blocks sending', async () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  // Run the page's own duration script against stand-in elements built from the real options.
+  const code = html.slice(html.indexOf("  var startInput = document.getElementById('start_time');"), html.indexOf('  updateDuration();'));
+  const options = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1]
+    .matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map((m) => ({ value: m[1], text: m[2] }));
+  const el = (id) => {
+    const opts = options(id);
+    return { options: opts, selectedIndex: 0, validity: '', get value() { return opts[this.selectedIndex].value; },
+      pick(v) { this.selectedIndex = opts.findIndex((o) => o.value === v); assert.ok(this.selectedIndex > 0, v); },
+      setCustomValidity(m) { this.validity = m; }, addEventListener() {} };
+  };
+  const start = el('start_time'), end = el('end_time');
+  const line = { textContent: '', cls: new Set(), classList: { add(c) { line.cls.add(c); }, remove(c) { line.cls.delete(c); } } };
+  const document = { getElementById: (id) => ({ start_time: start, end_time: end, duration: line })[id] };
+  const updateDuration = new Function('document', `${code}; return updateDuration;`)(document);
+  const run = (s, e) => { start.pick(s); end.pick(e); updateDuration(); return [line.textContent, line.cls.has('is-error'), end.validity !== '']; };
+  const before = "End time is before start time. Pick a later time, or a 'next day' time if your event goes past midnight.";
+  assert.deepEqual(run('18:30', '22:30'), ["That's 4 hours.", false, false]);
+  assert.deepEqual(run('21:00', '01:00'), ["That's 4 hours, ending after midnight.", false, false]);
+  assert.deepEqual(run('23:45', '02:00'), ["That's 2 hours 15 minutes, ending after midnight.", false, false]);
+  assert.deepEqual(run('20:00', '00:00'), ["That's 4 hours, ending after midnight.", false, false]);
+  assert.deepEqual(run('21:00', '20:00'), [before, true, true]);
+  assert.deepEqual(run('09:00', '07:15'), [before, true, true]);
+  assert.match(run('19:00', '19:00')[0], /same as the start time/);
+  assert.deepEqual(run('19:00', '19:00').slice(1), [true, true]);
+  assert.deepEqual(run('21:00', '23:00'), ["That's 2 hours.", false, false], 'fixing it clears the error');
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

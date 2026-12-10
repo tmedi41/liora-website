@@ -458,6 +458,15 @@
       durationLine.classList.add('is-error');
       return;
     }
+    // Only the "(next day)" end times (12:00–2:00 AM) may be earlier than the start.
+    var endOption = endInput.options[endInput.selectedIndex];
+    if (e < s && !/\(next day\)/.test(endOption ? endOption.text : '')) {
+      var before = "End time is before start time. Pick a later time, or a 'next day' time if your event goes past midnight.";
+      endInput.setCustomValidity(before);
+      durationLine.textContent = before;
+      durationLine.classList.add('is-error');
+      return;
+    }
     var total = (e - s + 1440) % 1440;
     var h = Math.floor(total / 60);
     var min = total % 60;
