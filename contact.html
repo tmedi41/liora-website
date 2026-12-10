@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Playfair+Display:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210-1">
+<link rel="stylesheet" href="styles.css?v=20261210-2">
 </head>
 <body>
 
@@ -91,7 +91,7 @@
           <label class="sms-consent"><input type="checkbox" name="sms_consent" value="Yes"> Text me about my inquiry. Msg &amp; data rates may apply. Reply STOP to opt out.</label>
           <input type="hidden" name="sms_consent" value="No">
         </div>
-        <div class="field">
+        <div class="field" data-hint="Select date">
           <label for="event_date">Event date</label>
           <input type="date" id="event_date" name="event_date">
         </div>
@@ -121,11 +121,11 @@
       </div>
 
       <div class="field-row">
-        <div class="field">
+        <div class="field" data-hint="Select time">
           <label for="start_time">Start time</label>
           <input type="time" id="start_time" name="start_time" class="cf-time" required>
         </div>
-        <div class="field">
+        <div class="field" data-hint="Select time">
           <label for="end_time">End time</label>
           <input type="time" id="end_time" name="end_time" class="cf-time" required aria-describedby="duration">
         </div>
@@ -277,6 +277,15 @@
   if (pkg) document.getElementById('package').value = pkg;
   // The homepage "Plan a corporate event" button links here with ?type=corporate.
   if ((params.get('type') || '').toLowerCase() === 'corporate') document.getElementById('event_type').value = 'Brand / Corporate';
+
+  // Empty date/time hint (shown by CSS on iOS only, where these fields are otherwise blank).
+  document.querySelectorAll('.field[data-hint] input').forEach(function (el) {
+    var mark = function () { el.closest('.field').classList.toggle('cf-empty', !el.value); };
+    el.addEventListener('input', mark);
+    el.addEventListener('change', mark);
+    el.addEventListener('blur', mark);
+    mark();
+  });
 
   // Start/end times: an end earlier than the start ends after midnight (9 PM–1 AM = 4 hours).
   var startInput = document.getElementById('start_time');

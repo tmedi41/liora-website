@@ -411,4 +411,19 @@ await test('no page links to the removed homepage #included section', async () =
   }
 });
 
+await test('contact form mobile fixes: date/time fit the card, body-font labels, iOS empty hints', async () => {
+  const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const fixes = css.slice(css.indexOf('/* Contact form mobile fixes */'));
+  assert.ok(css.includes('/* Contact form mobile fixes */'));
+  assert.match(fixes, /input\[type="date"\],\s*\.contact-form-section \.field input\[type="time"\] \{[^}]*min-width: 0;[^}]*-webkit-appearance: none;/);
+  assert.match(fixes, /\.field label,\s*\.contact-form-section \.enh-field legend \{ font-family: var\(--font-body\); \}/);
+  assert.match(fixes, /@supports \(-webkit-touch-callout: none\)/);
+  assert.match(html, /<div class="field" data-hint="Select date">\s*<label for="event_date">/);
+  assert.equal((html.match(/data-hint="Select time"/g) || []).length, 2);
+  // Every rule in the section is scoped to the contact form.
+  for (const sel of fixes.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g).map((x) => x.trim()).filter((x) => !x.startsWith('@')))
+    for (const part of sel.split(',')) assert.match(part.trim(), /contact-form-section/, `unscoped selector: ${part}`);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
