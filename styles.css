@@ -1269,3 +1269,7 @@ em.accent.on-dark { color: var(--gold-light); }
   .pkg-links { flex-direction: column; align-items: center; }
   .pkg-links .btn-pill-outline { width: 100%; max-width: 18rem; }
 }
+
+/* Packages to "For brands & teams": same background, so close the gap (about 48px on phones, 80px on desktop). */
+#experiences.section { padding-bottom: clamp(24px, calc(18px + 1.524vw), 40px); }
+#brands.section { padding-top: clamp(24px, calc(18px + 1.524vw), 40px); }
