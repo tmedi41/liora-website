@@ -742,30 +742,6 @@ em.accent.on-dark { color: var(--gold-light); }
   object-fit: cover;
   display: block;
 }
-/* Bottom scrim: keeps label readable on any swatch including pale ones */
-.bd-slide::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.38) 0%, transparent 48%);
-  pointer-events: none;
-  z-index: 1;
-}
-/* Name label via data-label attribute */
-.bd-slide::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: 1rem;
-  left: 1.25rem;
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-  text-shadow: 0 1px 5px rgba(0,0,0,0.55);
-  z-index: 2;
-}
 .bd-controls {
   display: flex;
   justify-content: center;
