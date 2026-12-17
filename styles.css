@@ -769,11 +769,10 @@ em.accent.on-dark { color: var(--gold-light); }
   color: var(--cream-text);
 }
 @media (max-width: 680px) {
-  /* 84vw left no room for neighbor slides to peek in at the sides — the
-     center-pop effect was invisible on phones (neighbors landed fully
-     off-screen). 70vw restores a visible peek, matching the desktop ratio. */
-  .bd-track { height: calc(70vw * 10 / 16); }
-  .bd-slide { width: 70vw; }
+  /* Bigger photos on phones. The carousel script in enhancements.html moves the neighbors
+     in a little at this width, so they still peek in at the sides. */
+  .bd-track { height: calc(82vw * 10 / 16); }
+  .bd-slide { width: 82vw; }
 }
 
 /* ---------- BRANDED MOMENTS STRIP ---------- */
