@@ -380,15 +380,17 @@ await test('middleware blocks private files, including encoded and ../ tricks', 
   }
 });
 
-await test('homepage: corporate button and Google review links; contact pre-selects Brand / Corporate', async () => {
+await test('homepage: reviews section and Google review links; contact pre-selects Brand / Corporate', async () => {
   const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const contact = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
-  assert.match(home, /<a class="btn-pill" href="contact\.html\?type=corporate">Plan a corporate event<\/a>/);
+  assert.doesNotMatch(home, /id="brands"|corp-/);
+  assert.equal(home.split('id="reviews"').length, 2);
+  assert.deepEqual([...home.matchAll(/class="rev-name">([^<]+)</g)].map((m) => m[1]), ['Kenya R.', 'Lupe P.', 'Christina T.']);
   const reviews = home.match(/<a href="https:\/\/share\.google\/HSGGs8JVuBQkYV2aM"[^>]*>/g) || [];
   assert.equal(reviews.length, 2);
   for (const a of reviews) assert.match(a, /target="_blank" rel="noopener"/);
-  // The section order: Packages, For brands & teams, Coverage ... FAQ, Kind words, Start with the date.
-  const order = ['id="experiences"', 'id="brands"', 'id="coverage"', 'id="faq"', 'id="reviews"', 'id="inquire"'].map((x) => home.indexOf(x));
+  // The section order: Packages, Kind words, Coverage, FAQ, Start with the date.
+  const order = ['id="experiences"', 'id="reviews"', 'id="coverage"', 'id="faq"', 'id="inquire"'].map((x) => home.indexOf(x));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `section order ${order}`);
   assert.match(contact, /<select id="event_type" name="event_type" required>\s*<option value="" disabled selected>Choose one<\/option>/);
   assert.match(contact, /<option value="Brand \/ Corporate">/);

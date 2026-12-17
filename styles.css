@@ -1233,22 +1233,14 @@ em.accent.on-dark { color: var(--gold-light); }
 .contact-form-section .form-submit:focus-visible { outline: 3px solid rgba(79,85,38,0.4); outline-offset: 3px; }
 .contact-form-section .form-submit:disabled { opacity: 0.75; cursor: default; }
 
-/* Reviews + corporate */
-/* For brands & teams: four points, 2 x 2 from 681px, stacked below that. */
-.corp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); max-width: 56rem; margin: 0 auto; }
-.corp-point .kicker { font-size: clamp(1.5rem, 2.2vw, 1.9rem); margin-bottom: 0.5rem; }
-.corp-point .kicker::before { margin-left: 0; }
-.corp-point .lede { margin: 0; max-width: none; }
-@media (max-width: 680px) { .corp-grid { grid-template-columns: 1fr; max-width: 30rem; } }
-
-/* Kind words: Google rating, two review cards side by side from 681px, stacked below that. */
+/* Kind words: Google rating, three review cards side by side from 900px (like the packages), stacked below that. */
 .rev-section .section-head { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .rev-rating { margin: 0; font-size: 0.94rem; }
 .rev-rating a { color: var(--charcoal); border-bottom: 1px solid rgba(138,111,69,0.4); }
 .rev-rating a:hover { color: var(--green); border-bottom-color: var(--green); }
 .rev-stars { color: var(--gold); letter-spacing: 0.12em; margin-right: 0.35rem; }
 .rev-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.rev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); max-width: 56rem; margin: 0 auto; }
+.rev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); max-width: 72rem; margin: 0 auto; }
 .rev-card { margin: 0; justify-content: space-between; gap: 1.25rem; }
 .rev-card blockquote { margin: 0; }
 .rev-card blockquote p { font-family: var(--font-display); font-style: italic; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.4; color: var(--charcoal); margin: 0; }
@@ -1258,7 +1250,7 @@ em.accent.on-dark { color: var(--gold-light); }
 .rev-all { text-align: center; margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0; font-size: 0.94rem; }
 .rev-all a { color: var(--gold); border-bottom: 1px solid rgba(138,111,69,0.4); }
 .rev-all a:hover { color: var(--green); border-bottom-color: var(--green); }
-@media (max-width: 680px) { .rev-grid { grid-template-columns: 1fr; max-width: 30rem; } }
+@media (max-width: 899px) { .rev-grid { grid-template-columns: 1fr; max-width: 30rem; } }
 
 /* Packages link row: three outline pills in one row; on phones, one per row at one width. */
 .pkg-links { margin-top: 1.25rem; }
@@ -1267,9 +1259,10 @@ em.accent.on-dark { color: var(--gold-light); }
   .pkg-links .btn-pill-outline { width: 100%; max-width: 18rem; }
 }
 
-/* Packages to "For brands & teams": same background, so close the gap (about 48px on phones, 80px on desktop). */
+/* Packages to Kind words: same background, so the two paddings share one gap (about 48px on
+   phones, 80px on desktop). Coverage is a new color, so Kind words has that full gap below it. */
 #experiences.section { padding-bottom: clamp(24px, calc(18px + 1.524vw), 40px); }
-#brands.section { padding-top: clamp(24px, calc(18px + 1.524vw), 40px); }
+#reviews.section { padding-top: clamp(24px, calc(18px + 1.524vw), 40px); padding-bottom: clamp(48px, calc(36px + 3.048vw), 80px); }
 
 /* Contact form mobile fixes */
 /* Date input: iOS Safari gives it a native minimum width that pushed it past the
