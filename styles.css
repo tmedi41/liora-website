@@ -1282,3 +1282,40 @@ em.accent.on-dark { color: var(--gold-light); }
     pointer-events: none;
   }
 }
+
+/* Review cards */
+.section.rev-section {
+  background: #f4f0e8; /* fallback: olive #5d642f at 7% over --cream */
+  background: color-mix(in srgb, #5d642f 7%, var(--cream));
+}
+.rev-section .rev-grid { align-items: stretch; }
+.rev-section .rev-card {
+  position: relative;
+  justify-content: flex-start;
+  gap: 0;
+  background: #ffffff;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(42,42,42,0.08);
+  padding: clamp(1.75rem, 2.8vw, 2.5rem);
+  padding-top: clamp(3.25rem, 4.6vw, 3.9rem);
+}
+.rev-section .rev-mark {
+  position: absolute;
+  top: clamp(0.4rem, 0.9vw, 0.75rem);
+  left: clamp(1.25rem, 2.2vw, 2rem);
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 6vw, 5.5rem);
+  line-height: 1;
+  color: var(--gold);
+  user-select: none;
+  pointer-events: none;
+}
+.rev-section .rev-card-stars { margin: 0 0 0.85rem; color: var(--gold); font-size: 0.95rem; letter-spacing: 0.14em; line-height: 1; }
+.rev-section .rev-card blockquote { flex: 1 0 auto; margin: 0 0 1.5rem; }
+.rev-section .rev-card figcaption { gap: 0.3rem; }
+.rev-section .rev-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; line-height: 1.2; color: var(--charcoal); }
+.rev-section .rev-source { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 0.02em; text-transform: none; color: rgba(42,42,42,0.6); }
+.rev-section .rev-rating a { border-bottom-color: rgba(42,42,42,0.25); }
+.rev-section .rev-all a { color: var(--deep); border-bottom-color: rgba(79,85,38,0.35); }
+.rev-section .rev-all a:hover { color: var(--gold); border-bottom-color: var(--gold); }
