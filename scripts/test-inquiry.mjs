@@ -416,12 +416,18 @@ await test('no page links to the removed homepage #included section', async () =
 await test('contact form mobile fixes: date/time fit the card, body-font labels, iOS empty hints', async () => {
   const html = readFileSync(new URL('../contact.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  const fixes = css.slice(css.indexOf('/* Contact form mobile fixes */'));
+  const fixesStart = css.indexOf('/* Contact form mobile fixes */');
+  const nextSection = css.indexOf('/* Review cards */', fixesStart); // the section after it
+  const fixes = css.slice(fixesStart, nextSection === -1 ? undefined : nextSection);
   assert.ok(css.includes('/* Contact form mobile fixes */'));
   assert.match(fixes, /\.field input\[type="date"\] \{[^}]*min-width: 0;[^}]*-webkit-appearance: none;/);
   assert.match(fixes, /\.field label,\s*\.contact-form-section \.enh-field legend \{ font-family: var\(--font-body\); \}/);
   assert.match(fixes, /@supports \(-webkit-touch-callout: none\)/);
   assert.match(html, /<div class="field" data-hint="Select date">\s*<label for="event_date">/);
+  // Review cards: every rule scoped to the reviews section.
+  const revCss = css.slice(css.indexOf('/* Review cards */')).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const sel of revCss.match(/[^{}]+(?=\{)/g).map((x) => x.trim()))
+    for (const part of sel.split(',')) assert.match(part.trim(), /rev-section/, `unscoped review selector: ${part}`);
   assert.ok(!/Select time|type="time"|cf-time/.test(html + css), 'time-input leftovers');
   // Every rule in the section is scoped to the contact form.
   for (const sel of fixes.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g).map((x) => x.trim()).filter((x) => !x.startsWith('@')))
